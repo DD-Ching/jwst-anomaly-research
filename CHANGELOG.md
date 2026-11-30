@@ -2,6 +2,17 @@
 
 Newest first. Results, failed approaches and the handoff state; not a diary.
 
+## 2026-11-30: weekly network run 46493409807 diagnosed: all 12 failures upstream (#1318)
+- **Question:** did code or an upstream service break the 2026-11-30 weekly live run (12 failed / 2671 passed)?
+- **Result:** upstream only, no code change. ESA Gaia archive (`gea.esac.esa.int`, TAP and `/archive/`) answers an
+  HTML page "Preparing for Gaia DR4 ... temporarily unavailable" (20:15Z), hence the ADQL "syntax error" and the
+  1-column table (`test_live_gaia_field_backend`, `test_w3_gaia::test_live_gaia_events_...`). The 9 CDS tests
+  persist from the 2026-11-23 diagnosis (cdsarc now DNS failure in CI / proxy 502 here, SIMBAD TAP 404, XMatch
+  reset). `test_a370_canucsref` (STScI connection reset) passes on re-run here; `gaia.aip.de` TAP answers.
+- **Failed approach:** none. HST 18470 still 36 rows, newest t_min 61368.240 (no visit after ifu906).
+- **Handoff:** re-run the live suite after Gaia DR4 goes public (2026-12-02) and when CDS returns; close #1318 when
+  green. A Gaia mirror fallback (AIP) is not worth adding for a 2-day outage.
+
 ## 2026-11-24: SN Athena not seen in the new HST 18470 visit 6 (D-034 addendum)
 - **Question:** has the next SN Athena image appeared in HST 18470 visit 6 (`ifu906010`, F105W, 2026-11-24, public
   the same day)? Plan committed before measuring (`results/transients/athena_hst18470_v6/PLAN.md`).
