@@ -11,6 +11,8 @@ Newest first. Results, failed approaches and the handoff state; not a diary.
   (checked on 4042390512917208960). `gaia_mulens._fetch_batch` and the `w3_gaia.py manifest` URIs now name the
   release (`DATALINK_RELEASE`); the unit test asserts it. Offline suite 2654 passed; the live re-run after the fix
   hit TAP / DataLink HTTP 503 (archive flapping on release day), so the live check is still owed.
+  12:10Z re-check: the fixed `_fetch_batch` on 4042390512917208960 returns DR3 columns (`g_transit_time, ...`,
+  38 epochs); the live test still fails before DataLink, at the TAP events query (HTTP 429, archive rate-limiting).
 - **X3 G2 (documents and TAP metadata only, no data read):** DR4 `epoch_astrometry` and `epoch_photometry` are
   DataLink-only (not TAP tables); `epoch_photometry` lists 121,845,163,512 rows (7.2 TB). ESA's DR4 content page is
   still dated 14 September 2026 and gives no per-transit AL precision, so X3 stays paused.
