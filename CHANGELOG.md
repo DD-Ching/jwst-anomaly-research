@@ -14,6 +14,652 @@ Newest first. Results, failed approaches and the handoff state; not a diary.
 - **Handoff:** CDS (XMatch, SIMBAD TAP) unreachable from cloud sessions on 2026-11-06; ESA Gaia TAP answers
   intermittently (2 / 3 probes), so the CEERS star split re-run (TASKS Then 8) can use the default chain: XMatch now
   fails as a retried `ConnectionError` and falls through to `field` (the pipeline exposes no backend override). Next: that re-run; Zoobot/DINOv2 reuse check; MIRI confirmation (Then 7).
+## 2026-11-24: SN Athena not seen in the new HST 18470 visit 6 (D-034 addendum)
+- **Question:** has the next SN Athena image appeared in HST 18470 visit 6 (`ifu906010`, F105W, 2026-11-24, public
+  the same day)? Plan committed before measuring (`results/transients/athena_hst18470_v6/PLAN.md`).
+- **Result:** `not seen` at both positions (Athena-2 −0.65 σ_d, RELICS glafic +0.21 σ_d; `appeared` would need
+  ≥ 207 / 230 nJy); stamps looked at; visits 1–5 reproduce the v5 numbers exactly. Both windows stay open.
+- **Failed approach:** none. **Services:** CDS XMatch no connection, VizieR and SIMBAD TAP 404 (19:10Z); #751 waits.
+- **Handoff:** re-run at the next public HST 18470 visit (MAST CAOM TAP, proposal 18470, now 31 rows) and the JWST
+  12781 epochs (2027-01/02).
+
+## 2026-11-23: weekly network run diagnosed: CDS incident, flaky CfA VizieR, IDIA mirror added (D-006 addendum)
+- **Question:** why did weekly run 45235928653 fail (#819) after the CfA fallback landed?
+- **Result:** 9 failed / 2674 passed, all upstream. CDS's home page states a cybersecurity incident (notice updated
+  2026-11-18) and lists mirrors. New: `test_cds_mirror::test_live_some_server_answers` failed because the CfA mirror
+  returned a header-only answer to the Hipparcos probe (reproduced at 19:12Z, then recovered); cdsarc `/ftp/` now
+  answers the CDS 404 page instead of timing out (El Gordo ×3, pinned chains, A370 buffalo). SIMBAD TAP 404 (2 tests)
+  and XMatch timeout as before; the SIMBAD CfA `mirror` backend test passed.
+- **Change:** `cds_mirror` adds `vizier.idia.ac.za` as the third server, probe timeout 15 → 30 s.
+  `pytest --run-network tests/test_cds_mirror.py` 8 passed.
+- **Failed approach:** no mirror serves cdsarc files (CfA / IDIA `ftp/cats` 404, NAOJ 503, China-VO no connection).
+- **Handoff:** cdsarc, SIMBAD-CDS and XMatch tests wait for CDS; a header-only CfA answer could masquerade as an
+  empty result (D-006 addendum 2026-11-23). #751 still waits.
+
+## 2026-11-21: VizieR falls back to the CfA mirror while CDS answers 404 (D-006 addendum)
+- **Question:** can the VizieR-dependent live tests in #819 run while `vizier.cds.unistra.fr` returns a 404 page?
+  Plan and gate first (`results/vizier_mirror/PLAN.md`).
+- **Result:** `vizier.cfa.harvard.edu` reproduces the CDS-recorded expectations exactly (M0717 4082 / 4082 / 2928);
+  new `jwst_anomaly.cds_mirror` (CDS first, mirror second), used by all 8 astroquery `Vizier` scripts.
+  `test_fetch_m0717_live` and `test_gaia_stars_live_query` pass with `--run-network`; offline suite 2652 passed.
+- **Failed approach:** no reachable mirror for cdsarc FTP files (`cdsarc.cfa.harvard.edu` resets;
+  `vizier.cfa.harvard.edu/ftp/...` 404), TAPVizieR or XMatch, so the El Gordo, A370 buffalo and SMACS XMatch live
+  tests still wait on CDS. The mirror failed one probe request out of several, hence 2 attempts.
+- **Handoff:** after the 2026-11-23 weekly run, #819 should be down to the cdsarc / XMatch failures; #751 still waits.
+
+## 2026-11-20: S1063 1316 / 1557: first 116.28VK.001 release assessed, not material
+- **Question:** does the first newly public MUSE cube (release date 2026-11-20) materially improve the 1316 / 1557
+  spectroscopy (reopen condition of the 2026-10-16 owner decision)? Metadata only, no download.
+- **Result** (`results/screening_2026_10_24/SCREEN.md` "Re-assessment 2026-11-20"): one cube, 2.5 ks, covers 1316
+  (≈ 32 ks already); +4 % depth: not material. All 19 cubes by 2027-03-12 add ≤ 27 ks (1316) and ≤ 38 ks (1557).
+- **Failed approach:** none. **Services:** CDS XMatch reset (10:09Z), #751 waits; HST 18470 unchanged (30 rows).
+- **Handoff:** re-assess S1063 1316 after 2027-01-12 and 1557 after 2027-03-12; queue otherwise blocked on owner decisions.
+
+## 2026-11-09: end-of-trial review of D-083 (owner decision pending)
+- **Question:** what did the 2026-10-12 → 2026-11-09 exploration trial deliver, and should it continue, change or stop?
+- **Result** (`docs/audits/2026-11-09-trial-review.md`, D-083 addendum): ≈ 227 self-estimated run-hours over 565 tally rows; shares 23 / 14 / 35 / 27 % (routine / high-risk / verification / upkeep) against 45 / 30 / 15 / 10; high-risk 0 % from W44. No real candidate; 4 vetted hits stay inconclusive; needs-human backlog 27. Recommendation: adjust.
+- **Failed approach:** none. **Services:** CDS XMatch and SIMBAD TAP still reset (03:12Z); #751 waits.
+- **Handoff:** the owner decides on the review's five points; until then the trial rules stay in force unchanged.
+
+## 2026-11-09: `arcs` single-component anti rows after vetting: excess not supported (D-024 addendum 20)
+- **Question:** does addendum 9's post hoc single-component anti excess (3 vs 0.631, P 0.024) survive addenda 13 and 19
+  (2194 `model_sensitive`, 581 a GLAFIC member)? Plan first (`results/arcs/anti-ledger/PLAN.md`); stored census only.
+- **Result** (`RESULT.md`, `summary.json`): stored split reproduced; primary 1 vs 0.572, P 0.440 → `single-component
+  excess not supported after vetting (post hoc)`; 581 kept as an arc: P 0.114. Looked at `anti_bands.png`. No candidate.
+- **Failed approach:** none. **Services:** CDS still resets (00:09Z); #751 waits.
+- **Handoff:** the `arcs` anti line in the replication fields is closed except the single row MACS0308 2157
+  (deeper spectroscopy or a JWST grism; none public). No further `arcs` anti work is queued.
+
+## 2026-11-08: `arcs` RXC J0600 581: the GLAFIC v3 model treats it as a cluster member (D-024 addendum 19)
+- **Question:** does GLAFIC's galaxy-scale κ peak at 581 (addendum 18, post hoc) mean the model treats 581 as a
+  member? Plan frozen first (`results/arcs/kappa-members-581/PLAN.md`); peak and gate functions unit-tested before the run.
+- **Result** (`RESULT.md`, `summary.json`): on 116 NED spectroscopic galaxies a κ peak marks members (recall 0.854
+  GLAFIC / 0.805 Lenstool of 41) and no background galaxy (0 / 60): gate passes. GLAFIC has a peak on 581 → `member
+  (model input)`; Lenstool has none. 581's GLAFIC `anti` row is not a lensing residual; only Lenstool treats it as an
+  arc. Looked at `kappa_581.png`. No flag, no candidate.
+- **Failed approach:** none. **Services:** archive.stsci.edu and NED TAP work (proxy + certifi bundle); CDS still
+  resets (23:08Z); #751 waits.
+- **Handoff:** 581 now hinges on membership (spectroscopy); weight it as a likely member in any pooled anti tally.
+  2157 needs deeper spectroscopy or a JWST grism.
+- **Feasibility (not stored, counted 23:27Z):** the same κ-peak test for MACS0308 2157 cannot pass gate G: NED `objdir`
+  has 1 spectroscopic G / G_Lens galaxy within 2′ of the cluster (0 members, 1 background; needs ≥ 8 each). Not run.
+
+## 2026-11-08: `arcs` RXC J0600 581 under the GLAFIC v3 realisations: `undetermined`, the 0.4″ grid fails V2 (D-024 addendum 18)
+- **Question:** is 581's `anti` class robust to the GLAFIC model's own statistical error? Addendum 13 said GLAFIC
+  had no realisations; the RELICS listing shows 99 (`glafic/v3/range/`, 0.4″ px). Plan frozen and committed first
+  (`results/arcs/anti-shear-error-581-glafic/PLAN.md`); unit, resolution and centring gates tested offline.
+- **Result** (`RESULT.md`, `summary.json`): V2 fails (the best fit resampled to 0.4″ moves 581 by 16.29°; the other
+  11 rows move ≤ 0.01°), so the label is `undetermined`, although 581 is `anti` in 99 / 99 realisations. The κ, V1 and V3 gates pass.
+  Post hoc (`posthoc_kappa.json`): GLAFIC has a galaxy-scale κ peak (5.24) 0.2″ from 581; Lenstool has none. No candidate.
+- **Failed approach:** coarse (0.4″) realisation maps cannot test a row that sits on a modelled galaxy-scale halo.
+- **Services:** archive.stsci.edu needs the proxy + certifi bundle (docs/operations.md §3); CDS still times out / resets (22:08Z); #751 waits.
+- **Handoff:** 581 next needs a public GLAFIC member list, new spectroscopy or an independent model; 2157 needs
+  deeper spectroscopy or a JWST grism.
+
+## 2026-11-08: `arcs` MACS0308 2157 MUSE second plan: gate M2 passed; 2157 `undetermined` (D-024 addendum 17)
+- **Question:** with recentred apertures, STAT-aware noise and a frozen peak-contrast gate, does the public MUSE cube
+  give 2157 a redshift, and how bright an [O II] line would it show? Plan first (`results/arcs/muse-2157-v2/PLAN.md`,
+  amendment 1 before any data read); functions unit-tested before the run; DATA + STAT streamed once, nothing stored.
+- **Result** (`RESULT.md`, `summary.json`): gate M2 passes (control z 0.3568, contrast 1.875). 2157 contrast 1.041 →
+  `undetermined`. [O II] injection: 82.5 % detected at 1.6 × 10⁻¹⁷ erg s⁻¹ cm⁻² (aperture), F90 not reached in the
+  grid. Membership stays undecided; no flag, no candidate.
+- **Failed approach:** z identification of a lone injected line by the multi-line scan (z-degenerate, ≤ 5 %).
+  **Services:** dataportal.eso.org streamed DATA + STAT; CDS still resets / 503 and www.fe.infn.it resets (21:08Z); #751 waits.
+- **Handoff:** the MUSE route for 2157 is closed at this depth; next on this line needs deeper spectroscopy or a JWST
+  grism. 581 needs new spectroscopy or another independent model.
+
+## 2026-11-08: `arcs` MACS0308 2157 MUSE redshift attempt: gate M failed as frozen; no redshift (D-024 addendum 16)
+- **Question:** does the public MUSE cube (#796) give 2157 a redshift (member at 0.356 or background)? Plan first
+  (`results/arcs/muse-2157/PLAN.md`, amended before any data read); `scripts/arcs_muse_2157.py` unit-tested before
+  the run; the 1.55 GB DATA extension streamed once (ESO portal ignores HTTP Range), boxes kept in memory, nothing stored.
+- **Result** (`RESULT.md`, `summary.json`): gate M fails (control central galaxy: z scan 0.3568 but 0 features at
+  |S/N| ≥ 5; aperture at the WISE position about 1″ off the galaxy peak, by eye). 2157: `undetermined` (z_best 0.4174,
+  0 features; continuum S/N 2.0 per pixel). Post hoc peak contrast: control 1.79, target 1.07 (`posthoc.json`).
+  Membership stays undecided. No flag, no candidate.
+- **Failed approach:** a per-line S/N 5 cut with a WISE-position aperture as the validation for absorption redshifts.
+  **Services:** dataportal.eso.org streams at ~15 MB/s (not stored) but answers Range with 416.
+- **Handoff:** next on this line (new plan): recentre apertures on the white-light peak, use the STAT extension,
+  gate on scan peak contrast with a frozen threshold, and inject [O II] at 2157 for a line-flux limit.
+
+## 2026-11-08: `arcs` public spectral coverage of the open anti rows: MACS0308 2157 has a public MUSE cube; RXC J0600 581 none (D-024 addendum 15)
+- **Question:** can membership of the two `robust` anti rows (581, 2157) be decided from a public spectrum outside NED /
+  DJA? Plan first (`results/arcs/spec-coverage/PLAN.md`); footprint, grouping, class and gate functions unit-tested
+  before the run; metadata only (ESO ObsCore TAP, MAST CAOM).
+- **Result** (`RESULT.md`, `summary.json`): gate Q passes (Abell 2744 MUSE 13, NIRISS WFSS 10; empty sky none). 2157
+  `spectrum_available` (MUSE `ADP.2020-01-04T23:56:39.902`, 0104.A-0801(A), 2629 s, 475–935 nm); 581 `none` (ALMA
+  cubes only). No flag, no candidate.
+- **Failed approach:** none. **Services:** archive.eso.org TAP and mast.stsci.edu work; CDS and www.fe.infn.it still
+  reset (19:08Z); #751 waits.
+- **Handoff:** next on this line: extract the 2157 MUSE spectrum (stream, aperture only) and measure z.
+
+## 2026-11-08: `forced_check` radii scaled to the image-plane rms: not adopted, rms outlier-driven (D-034 addendum 2026-11-08)
+- **Question:** is an image-plane rms above 1″ a broad model scatter (then scale the 1.5″ match / 1″ search radii by
+  it) or set by one image? Plan first (`results/lens_consistency/rms_radii/PLAN.md`); functions unit-tested before
+  the run; offline census of the 55 stored `validate` image-plane tables (`scripts/rms_radii_census.py`).
+- **Result** (`RESULT.md`, `summary.json`): 30 tables rms ≤ 1″, 10 scalable (1–2″), 15 gate-K failures; 6 / 10
+  scalable tables drop to ≤ 1″ without their largest offset → frozen "outlier-driven": radii not scaled. Post hoc
+  (`posthoc.json`): 12 / 25 rms > 1″ tables have a robust scale ≤ 1″. Tables, not fields, are counted. No flag, no candidate.
+- **Failed approach:** rms scaling as the radius scale (this census). **Services:** none used (offline).
+- **Handoff:** the `forced_check` radius item is closed unless a robust scale gets its own frozen gate. Supporting 1
+  next: retry www.fe.infn.it to re-run Bergamini `validate`; #751 still waits on CDS.
+
+## 2026-11-08: D-037 `d037_label` diagnostic column in `images --forced-image` (D-037 addendum c)
+- **Question:** can the repeated-pair rule (gated on two fields, D-037 addenda) be reported by `images` itself, so
+  later forced runs carry the label instead of a separate gate script? `--shared-imageplane` takes `validate`'s
+  imageplane; `d037_columns` unit-tested before the run.
+- **Result** (`results/lens_consistency/d037_label/RESULT.md`, `summary.json`): on the stored MACS1149 CATS forced
+  table the column reproduces all three gate-R readings (2, 16 → `model_topology`; 1192 → none); no other flag row.
+  `forced_class` unchanged (diagnostic only). No flag, no candidate.
+- **Failed approach:** none. **Services:** archive.stsci.edu needs the proxy CA + certifi bundle in `SSL_CERT_FILE`
+  (the proxy CA alone fails verification); CDS (cdsxmatch) still resets, www.fe.infn.it 503 (17:10Z); #751 waits.
+- **Handoff:** the D-037 line is closed for now. μ rule stays in the gate scripts (needs a second model). Next on
+  Supporting 1: radii scaled to the rms (open), or retry fe.infn.it to re-run Bergamini `validate`.
+
+## 2026-11-08: D-037 rule functions on a second field: route fails as frozen (id alias); post hoc gate A passes 6 / 6 on Abell 2744 (D-037 addendum b)
+- **Question:** do `repeated_pair_topology` / `mu_model_dependent` reproduce hand readings off their defining field
+  (TASKS Supporting 1, `forced_check`)? Plan first (`results/lens_consistency/d037_rules_a2744/PLAN.md`); offline on
+  the stored 2026-10-14 Abell 2744 D-041 run (Bergamini+23 and UNCOVER v2.0 forced rows), catalogued positions from
+  Bergamini+23 Table 2 on the CfA VizieR mirror.
+- **Result** (`RESULT.md`, `summary.json`, `summary_post_hoc.json`): frozen route check fails (Table 2 names 46.1a–c
+  `JD1A`–`C`). Post hoc alias from the stored separations: gate A 6 / 6 (UNCOVER 3.1, 34.1 → `model_topology`;
+  Bergamini 700.1 ×2, 18.1, 22.1 → none); unread UNCOVER C200.3 → `model_topology`. μ rule: no positive case here.
+  No flag, no candidate.
+- **Failed approach:** re-running Bergamini `validate`: www.fe.infn.it resets every connection (16:12Z), so its
+  `shared_match` is the recorded list. **Services:** vizier.cfa.harvard.edu works; vizier.cds.unistra.fr still resets.
+- **Handoff:** next on this item: a `d037_label` diagnostic column in `images --forced-image`; radii scaled to the rms
+  stays open; retry fe.infn.it to re-run Bergamini `validate`.
+
+## 2026-11-08: D-037 repeated-pair and model-dependent-μ rules as functions: gate R passes on MACS1149 (defining field; D-037 addendum)
+- **Question:** do D-037's repeated-pair and model-dependent-μ rules, written as functions, reproduce its hand labels
+  (TASKS Supporting 1, `forced_check` item)? Plan first (`results/lens_consistency/d037_rules/PLAN.md`);
+  `lens_consistency.repeated_pair_topology` / `mu_model_dependent` unit-tested before the run;
+  `scripts/d037_rules_gate.py` on the stored CATS forced table, a re-run `validate` and the stored Sharon μ.
+- **Result** (`RESULT.md`, `summary.json`): route reproduces rms 0.6731″ / 145 images and the six recorded shared
+  pairs; 16 `absent` and 2 `confused` → `model_topology`, 1192 `confused` → `mu_model_dependent` (ratio 2.07, narrow);
+  no rule-only rows → gate R passes. Defining field only: not adopted as a class until a second-field gate. No flag,
+  no candidate.
+- **Deviations (post hoc, outcome unchanged):** a radec-rounding key mismatch in the first gate run left 16's Sharon μ
+  empty (now a 0.05″ match); after review the pair rule needs ≥ 2 shared images within 8″ (not every one) and the μ
+  rule applies the 3.0″ second-model radius explicitly. **Failed approach:** none. **Services:** archive.stsci.edu with the proxy + certifi bundle;
+  CDS still resets (15:09Z); #751 waits.
+- **Handoff:** next on this item: gate both functions on a second field with hand-read topology / μ flags (MACS0416
+  or Abell 2744 forced rows), then a `d037_label` column in `images --forced-image`; radii scaled to the rms stays open.
+
+## 2026-11-08: D-042 second copy rule as a function: gate U fails as frozen on MACS0416; system 122's copy reading not reproduced (D-042 addendum)
+- **Question:** does D-042's one-to-one, same-parity copy rule (6.5 × rms) reproduce its own hand reading? Plan first
+  (`results/lens_consistency/copy_rule_unique/PLAN.md`); `lens_consistency.model_copies_unique` unit-tested before the
+  run; `scripts/copy_rule_unique_gate.py` on a re-run of MACS0416 `images` (F277W by S3 byte range).
+- **Result** (`RESULT.md`, `summary.json`): route reproduces the recorded counts (143 predicted; recovered 3,
+  confused 13, absent 2); 1 and 15 labelled, 45 not (opposite parity); 122 ×2 not labelled → gate U fails, rule not
+  adopted. Post hoc: the 122 rows are 6.44–7.00″ from 122.2 / 122.3 (`post_hoc_122.json`), so the field note's copy
+  reading for 122 is not reproduced; still `confused`, no flag, no candidate.
+- **Failed approach:** both copy rules (D-041, D-042) fail as frozen functions on their own defining fields.
+  **Services:** MAST S3 byte ranges with the proxy + certifi bundle; CDS still resets (14:07Z); #751 waits.
+- **Handoff:** copy-rule route closed; next on the forced-check item: radii scaled to the rms in `forced_check`, or the
+  D-037 rules as code.
+
+## 2026-11-08: D-041 model-copy rule as a function: gate G fails as frozen on MACS0717; not adopted as a class (D-041 addendum)
+- **Question:** can the D-041 copy rule (TASKS Supporting 1, `forced_check` item) label `absent` / `confused` rows
+  automatically? Plan first (`results/lens_consistency/model_copy_rule/PLAN.md`); `lens_consistency.model_copies`
+  unit-tested before the run; `scripts/model_copy_gate.py` on the stored MACS0717 table.
+- **Result** (`RESULT.md`, `summary.json`): rms 3.2117″ reproduced by `validate`; 33 / 44 rows flagged (the docs'
+  first-pass count); `confused` 28 / 28 per system; `absent` 5 vs 3, rule-only the system-7 pair → gate G fails,
+  rule kept as a diagnostic only. Post hoc: the hand verdict for that pair is also model position error (filed
+  under μ-untestable); both rows map to 7.2 (no one-to-one assignment). No flag, no candidate.
+- **Failed approach:** the positional rule alone does not reproduce the hand bookkeeping. **Services:**
+  archive.stsci.edu with the proxy + certifi bundle; CDS still resets (13:08Z); #751 waits.
+- **Handoff:** next on this item: a frozen one-to-one amendment gated on a second field, or radii scaled to the rms
+  (open half of the item).
+
+## 2026-11-08: `arcs` MACS0308 2157 under the Zitrin realisations: frozen `model error does not remove the tested rows` (D-024 addendum 14)
+- **Question:** does the Zitrin LTM-Gauss model's own statistical error (100 RELICS `range/` realisations, 36 MB
+  pixel-unit maps) move 2157 out of `anti`? Plan first (`results/arcs/anti-shear-error-2157/PLAN.md`);
+  `scripts/arcs_shear_error_2157.py` reads one byte-range row strip per map; strip reader tested offline before the run.
+- **Result** (`RESULT.md`, `summary.json`; contact sheet `../anti-bands/anti_bands.png` looked at): route gates pass
+  (pixel × 0.06″ = arcsec maps to 7.6 × 10⁻⁶″; the stored Zitrin run's 18 classes reproduced, Δoffset 0.0°); κ gates
+  pass; control median 1.0; 2157 `anti` in 100 / 100 (offset_min 78.9–79.2° at 16–84 %) → `robust`. The realisations
+  barely move the prediction, so this is one model's statistical error only. Open set: 581, 2157. No candidate.
+- **Failed approach:** none. **Services:** archive.stsci.edu byte ranges with the proxy + certifi bundle (~14 MB/s, not stored,
+  per connection); #751 waits.
+- **Handoff:** the `arcs` model-error route is exhausted for published RELICS models; next on this line only a
+  public spectrum (membership of 581 / 2157) or a new independent model.
+
+## 2026-11-08: `arcs` single-component anti rows, model shear error: frozen `model error explains WHL0137 2194` (D-024 addendum 13)
+- **Question:** do the models' own statistical error (RELICS `range/` realisations) or further independent models
+  move the open anti rows out of `anti`? Plan first (`results/arcs/anti-shear-error/PLAN.md`);
+  `scripts/arcs_shear_error.py`, rule functions unit-tested before the run.
+- **Result** (`RESULT.md`, `summary.json`; contact sheet `../anti-bands/anti_bands.png` looked at): WHL0137 2194 is
+  `mixed` under RELICS Zitrin LTM-Gauss (offset 48.3°) and WSLAP (53.5°), both gates passed → `model_sensitive`, it
+  leaves the open set. RXC J0600 581 stays `anti` in 100 / 100 Lenstool realisations (offset ≥ 74.6° at 16 %; control
+  median 0.727) → `robust`. MACS0308 2157 untested (36 MB realisation maps). No candidate.
+- **Failed approach:** none. **Services:** archive.stsci.edu with the proxy + certifi bundle worked; CDS still
+  resets (11:08Z); #751 waits.
+- **Handoff:** next on this line: MACS0308 2157 under the Zitrin `range/` maps by byte-range reads; membership of
+  581 / 2157 only with a spectrum.
+
+## 2026-11-08: `arcs` anti null with an empirical CEERS shape prior: frozen `excess persists` (D-024 addendum 12)
+- **Question:** is the pooled anti excess a too-thin Gaussian shape-noise tail (σ_ε 0.26)? Plan first
+  (`results/arcs/shape-prior/PLAN.md`); `scripts/arcs_shape_prior.py`, rule functions unit-tested before the run (a
+  Gaussian-drawn prior reproduces `anti_probability`).
+- **Result** (`RESULT.md`, `summary.json`; `prior.png` looked at): CEERS F200W prior (1108 sources, rms 0.233) has a
+  thinner tail than the Gaussian (e ≥ 0.5: 0.371 vs 0.436); gate passes (weak B 9 vs 7.42, P 0.654); pooled B 6 vs
+  1.392, P 0.0031 → `excess persists under the empirical prior`. Post hoc, ≥ 6 px prior: 6 vs 2.352, P 0.033. Shape
+  noise only; addendum 9's clump-aware expectation still explains the pooled count. No candidate.
+- **Failed approach:** none. **Services:** MAST S3 worked; CDS still 503 (10:08Z); #751 waits.
+- **Handoff:** next on this line: the deciding models' local shear error at the 3 single-component rows; membership
+  only with a spectrum.
+
+## 2026-11-08: `arcs` pooled anti rows, second-band shapes: frozen `blend veto passed; the rows stay open` (D-024 addendum 11)
+- **Question:** are the axes of the 3 single-component anti rows (WHL0137 2194, RXC J0600 581, MACS0308 2157) set by a
+  colour blend or colour-dependent structure? Plan first (`results/arcs/anti-bands/PLAN.md`);
+  `scripts/arcs_anti_bands.py` reuses `arcs_bands.py` matching unchanged; rule functions unit-tested before the run.
+- **Result** (`RESULT.md`, `summary.json`; contact sheet `anti_bands.png` looked at): both band gates pass (F150W
+  control 29 / 30 stay aligned, LW 28 / 28); all 3 rows keep their F200W axis within 4.4° in F150W and F444W / F410M
+  and stay `anti` → 3 `same_axis`. Each is a single object in all bands (581 a near edge-on disc). Not a lensing
+  test; no candidate.
+- **Failed approach:** none. **Services:** S3 catalogues and cutouts worked; RELICS model files needed the certifi +
+  proxy CA bundle; CDS still resets / 503 (09:08Z); #751 waits.
+- **Handoff:** next on this line: the deciding models' local shear error at the 3 rows and whether intrinsic shape
+  noise at e 0.531–0.795 explains an anti axis at g_min 0.24–0.64; membership only with a spectrum.
+
+## 2026-11-08: `arcs` pooled anti rows, photo-z contamination: frozen `mixed / undetermined` (D-024 addendum 10)
+- **Question:** are the 3 single-component anti rows left open by addendum 9 (WHL0137 2194, RXC J0600 581, MACS0308
+  2157) members or foreground galaxies counted as background? Plan first (`results/arcs/photoz-contam/PLAN.md`);
+  `scripts/arcs_photoz_contam.py`, rule functions unit-tested before the run.
+- **Result** (`RESULT.md`, `summary.json`; contact sheet looked at): all 3 `undetermined`. No NED or DJA v4.6
+  spec-z. The HST F606W − F814W red sequence fails its validation gate in all three clusters (false-member rate
+  0.461–0.839); the RELICS BPZ second photo-z of 581 (0.537, 0.457–0.665) and of 2194 (unconstrained, odds 0.165)
+  reaches the member cut. No candidate.
+- **Failed approach:** F606W − F814W red sequence as a membership veto at z_cl 0.36–0.57 (do not reuse).
+- **Services:** archive.stsci.edu needs the proxy + certifi bundle (as before); NED TAP and DJA S3 worked; CDS still
+  unreachable (08:10Z); #751 waits.
+- **Handoff:** next on this line: second-band (F150W / F444W) shapes of the 3 rows and the deciding models' local
+  shear error; membership only with a spectrum.
+
+## 2026-11-08: `arcs` pooled anti rows, clump-pair census: frozen `explained`; 3 single-component rows stay open (D-024 addendum 9)
+- **Question:** is the pooled anti excess (variant B, 6 vs 2.27) a clump-pair effect, as in MACS1423? Plan first
+  (`results/arcs/pooled-census/PLAN.md`); `scripts/arcs_pooled_census.py` reuses #273's census code unchanged; rule
+  functions unit-tested before the run; 104 rows of 5 fields as 8″ F200W S3 cutouts (not stored).
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): 73 / 104 rows pass the gate, f̂ 0.26; clump-aware
+  expectation 5.538, P(≥ 6) 0.484 → frozen `anti excess explained by clump orientation (exploratory)`. Post hoc
+  (`posthoc.json`): only 1 / 6 anti rows is a gate-passed two-knot; the 3 single-component anti rows (WHL0137 2194,
+  RXC J0600 581, MACS0308 2157) give, post hoc, 3 vs 0.631 within their class (P 0.024). No candidate.
+- **Failed approach:** none. **Services:** MAST S3 worked; CDS still times out (07:08Z); #751 waits.
+- **Handoff:** next on this line: photo-z contamination of 581 and 2157 (mag 21.2 / 20.6, low background z_phot 0.70 / 0.76)
+  and 2194 (DJA / spec-z, second band).
+
+## 2026-11-08: `arcs` pooled anti rows under second published models: `mixed`, 4 / 6 persist (D-024 addendum 8)
+- **Question:** is the pooled anti excess (`results/arcs/pooled-tally/`, variant B 6 vs 2.27) a deciding-model
+  shear-direction error? Plan first (`results/arcs/anti-model-swap/PLAN.md`); `scripts/arcs_model_swap.py`, rule
+  functions unit-tested before the run; stored tables only.
+- **Result** (`RESULT.md`, `summary.json`): control 66 / 76 aligned rows stay aligned (0.868); 4 / 6 anti rows stay
+  anti → frozen `mixed`. WHL0137 2194, RXC J0600 581, MACS0308 2157 and MACS0417 4071 persist; MACS0417 1993
+  (g_min 3.69) and 2341 do not. Secondary: second runs swapped in, variant B 13 vs 2.63 (P 4.1 × 10⁻⁶). Model choice
+  does not explain the excess (with S1063's 4 / 4 in three HFF models). No candidate.
+- **Failed approach:** none. **Services:** LAM atlas API path refused by this session's tool policy (bot-check
+  cookie; not retried); CDS still resets the connection (06:08Z); #751 waits.
+- **Handoff:** next on this line: a blend / clump-pair check of the 10 pooled anti rows (MACS1423 census method),
+  then photo-z contamination; MACS1423 has no second model.
+
+## 2026-11-08: Two-epoch NIRCam inventory refresh on 34 cluster fields: no new public epoch (D-027 addendum 2026-11-08)
+- **Question:** any NIRCam epoch added or released since the 2026-10-26 / 10-27 inventories? Rule: yes → grid plan
+  on the best pair; no → wait for the first `upcoming` release.
+- **Result** (`results/transients/epoch_inventory_refresh/RESULT.md`, frozen rules re-run unchanged): 0 / 34 fields
+  changed → no new two-epoch input. Next public epochs: Abell 370 9371 o001 2026-12-29, 7345 o101–o104 to
+  2027-01-28 (MJD 61433.2), MACS J0138 8799 o003 2027-01-07.
+- **Failed approach / services:** `mastresolver.stsci.edu` fails TLS from cloud sessions; the inventory scripts fall
+  back to `Mast.Name.Lookup` on `mast.stsci.edu` (4 ext centres move 8.6–28.4″, epoch sets identical). CDS still
+  unreachable (05:08Z, connection reset); #751 waits.
+- **Handoff:** re-run both inventories (`scripts/epoch_inventory_diff.py` against this snapshot) after 2026-12-29;
+  meanwhile TASKS Next M2 / Later items.
+
+## 2026-11-08: Abell 2744 700.1 vs public NIRSpec MSA coverage: `no new input` (D-036 addendum 2026-11-08)
+- **Question:** 700.1 (UNCOVER 78) was parked until "spectra of both arc ends"; NIRSpec MSA programme 8204 in
+  Abell 2744 became public on 2026-11-05. Does any public spectrum now measure the a or b end?
+- **Plan first** (`results/lens_consistency/a2744_s700_nirspec/PLAN.md`); `scripts/a2744_s700_nirspec.py` (MAST
+  footprints on the 8 knots, DJA v4.6 streamed and deleted); `decide` unit-tested before the run.
+- **Result** (`RESULT.md`, `summary.json`): gate K passes; no DJA row within 0.5″ of a or b; the system 78 z_spec rests
+  on UNCOVER 60018 at the c knots (78.13 / 78.23), so the a/b z is assigned. Footprints: 2561 and unexecuted 6793 /
+  9645 → `no new input`. Post hoc (`side_checks.json`): 8204 misses 700.1; no DJA table newer than v4.6 by name; El
+  Gordo has no NIRSpec in MAST, so the MACS1149 16.2 and El Gordo third-image rechecks stay unmet.
+- **Failed approach:** CAOM `s_ra` / `s_dec` of MSA rows are pointing centres, not sources; use `s_region` and
+  source tables.
+- **Services:** MAST and DJA S3 worked; CDS still unreachable (04:08Z, connection reset); #751 waits.
+- **Handoff:** recheck 700.1 when 6793 / 9645 is released; TASKS Next M2 / Later items otherwise.
+
+## 2026-11-08: SN Athena: no reappearance in HST 18470 visit 5 (2026-10-28); both predictions open (D-034 addendum 2026-11-08c)
+- **Question:** the open MACS0417 h002 = SN Athena item (#323): has the next image appeared in the first unchecked
+  public HST 18470 visit? Discovery team: mid-Aug 2026 to early Mar 2027; our RELICS glafic: 2027-09-14 to 2027-11-22.
+- **Plan first** (`results/transients/athena_hst18470_v5/PLAN.md`); `scripts/athena_hst18470.py` generalises #323's
+  forced photometry; `decide` unit-tested before the run; visits 1–4 reproduce #323.
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): visit 5 vs visit 1 Δ +0.77 σ_d at Athena-2 and
+  +0.38 σ_d at the glafic 7.6″ image, no point source → `not seen`. No lens-model residual.
+- **Failed approach:** none. **Services:** MAST worked; CDS still unreachable (03:10Z, connection reset); #751 waits.
+- **Handoff:** re-run at each new public HST 18470 visit and the JWST 12781 epochs (2027-01/02); TASKS Next M2 /
+  Later items.
+
+## 2026-11-08: RXC J0018 SN Helios image order in the pre-JWST RELICS Lenstool map: `agrees` (D-034 addendum 2026-11-08b)
+- **New input:** SN Helios (arXiv:2609.30440v2, lensed SN II at z 3.34, one image); JWST-era models (not public) put
+  the next image 2.32–6.0 yr later. Found while checking the Atalanta citation of #237 (valid: the paper lists it).
+- **Plan first** (`results/lens_consistency/rxc0018_helios/PLAN.md`); `scripts/rxc0018_helios.py` reuses the
+  Fermat-potential functions of `smacs_at2024jfz.py`; `decide` unit-tested before the run.
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): 5 images; no image within 1 yr before Helios;
+  first later image +6.753 yr, 2.384″ from the published next-image centre → `agrees`. Post hoc: past image 29.61 yr
+  ago, 4.238″ from the published LENSTOOL past image; amplitude sensitivity: `differs` at 0.85, single image at 0.70
+  (map amplitude untested, D-034 addenda bi–bk).
+- **Failed approach:** none.
+- **Services:** CDS still unreachable (02:10Z, no connection); #751 still waits. MAST HLSP and arXiv worked.
+- **Handoff:** next: TASKS Next M2 / Later items; #751 when CDS is reachable; the other VENUS SNe (Athena, DD 12781)
+  when a position and public model exist.
+
+## 2026-11-08: SMACS `f356w_1243` two-epoch F444W check: constant flux, no motion detected (TASKS Next M2, D-017 addendum 4)
+- **Question:** the record's open question, whether a second NIRCam epoch tests the transient hypothesis for this red
+  point-like z_phot ≈ 5.7 source. VENUS 6882 o057 covers it in F444W only; 12774 does not.
+- **Plan first** (`results/smacs_jwst3/epochs_1243/PLAN.md`; two nearest-row magnitudes seen in the coverage check,
+  disclosed); `scripts/smacs_epochs_1243.py` reuses `compare_epochs` and the peer selection; `decide` unit-tested.
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): Δm −0.0329 vs σ_peer 0.0187 (15 peers) →
+  `constant` (fade bound 0.056 mag); residual 14.13 mas ≤ peer p95 20.40 → `no motion detected` (≤ 5.10 mas/yr).
+  A 2022 transient and a fast brown dwarf are disfavoured; verdict unchanged. Post hoc: centred on the peer median
+  |Δm| is 0.0365, still `constant` but by < 0.001 mag (marginal).
+- **Code:** the peer null moved into `epoch_compare.py` (`peer_null`, third use, D-017 addendum 3);
+  `compare_epochs` also returns `reference_dmag_median`.
+- **Failed approach:** none.
+- **Services:** CDS still unreachable (01:08Z, connection reset); #751 still waits. S3 worked.
+- **Handoff:** next: TASKS Next M2 / Later items; #751 when CDS is reachable.
+
+## 2026-11-08: MACS J0308 SN Ares image order in the pre-JWST RELICS maps: both `agrees` (D-034 addendum 2026-11-08)
+- **New input:** SN Ares (arXiv:2610.33161v1, lensed SN IIb, z 1.276); three JWST-era models (not public) say it
+  arrives first, the others after 72–79.1 yr. Found by an arXiv search this run; Zenodo had no new cluster lens-model
+  record since 2026-10-24.
+- **Plan first** (`results/lens_consistency/macs0308_ares/PLAN.md`); `scripts/macs0308_ares.py` reuses the
+  Fermat-potential functions of `smacs_at2024jfz.py`; `decide` unit-tested before the run.
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): GLAFIC v2 and Zitrin LTM-Gauss v1 both give 3
+  images with Ares first; later arrivals 57.21 / 65.0 and 76.92 / 85.44 yr; path checks ≤ 3.51e-05. No earlier image,
+  so no archival-epoch prediction. Post hoc: the later images lie 0.326–5.023″ from programme 9478's planned targets;
+  the central one is demagnified (μ 0.359 / 0.395) against the paper's ~1.5× (core-profile dependent).
+- **Failed approach:** none. The top-k reuse of classify's SIMBAD/Gaia matches (TASKS Later) was checked first and
+  dropped: every config uses classify 0.5″ vs crossmatch 1.0″, so subset reuse would never apply (not stored).
+- **Services:** CDS still unreachable (00:08Z, connection reset); #751 still waits. MAST HLSP, arXiv, Zenodo worked.
+- **Handoff:** next: TASKS Next M2 / Later items; a JWST-era MACS0308 model when public; #751 when CDS is reachable.
+
+## 2026-11-07: SMACS 2736 NIRISS / MIRI coverage of the open records; Noirot+2023 redshift types (TASKS Later)
+- `scripts/smacs_niriss_miri_coverage.py` (reuses `grism_4043_coverage` geometry; matching unit-tested); result
+  `results/smacs_niriss_miri_coverage/RESULT.md`.
+- **Result:** 5 / 11 records inside the 2736 NIRISS footprints, 4 also MIRI; `384` and `1816` outside all, so no
+  second 2022 instrument can test the 2736 position of `384` (stays "needs spectroscopy"). `1096` and `2925`
+  match Noirot+2023 at ≤ 0.29″ with Q_FLAG 2 (single feature): their NED redshifts are single-line grism values
+  (answers the `2925` open question; verdicts unchanged).
+- **Services:** CDS still unreachable (23:08Z, XMatch 503, connection reset); #751 still waits. MAST, arXiv and
+  niriss.github.io worked.
+- **Handoff:** next: TASKS Later / Next M2 items; #751 when CDS is reachable.
+
+## 2026-11-07: SMACS `f200w_1096` ICLv2 shear and magnification: orientation consistent, weak shear (TASKS Later M3, D-024 addendum 7)
+- **Plan first** (`results/smacs_1096_shear/PLAN.md`); `scripts/smacs_1096_shear.py` reuses `lens_consistency`
+  (`load_model`, `load_shapes`, `anti_probability`); `decide` unit-tested.
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): at the NED z 1.3618, g 0.132, μ 1.515
+  (best model); F200W / F444W major axis 25.39° from the predicted stretch, P 0.4661 under shape noise:
+  `consistent`. The record's open question is closed; verdict unchanged. Post hoc: the F150W segment is one
+  deblended part of the galaxy (e 0.388), not its overall shape.
+- **Deviation:** no posterior (ICLv2 has no pinned `bayes.dat`).
+- **Services:** CDS still unreachable (22:08Z, connection reset); #751 still waits. S3 worked.
+- **Handoff:** next: TASKS Next M2 / Later items; #751 when CDS is reachable.
+
+## 2026-11-07: M2 image-embedding pilot on SMACS F200W: H-emb not supported; embeddings not adopted (TASKS Next M2, D-010 addendum)
+- **Plan first** (`results/m2_embeddings/PLAN.md`, frozen; one pre-run host-rule deviation: too few `is_extended`
+  hosts, widened to 20–27 mag before any embedding). `scripts/m2_embeddings.py`; `decide` unit-tested before the run.
+- **Test:** 50 noiseless arc injections (f = 0.3, 1.0 of host flux; 3 seeds) into 1000 + 50 F200W cutouts streamed
+  from S3; pooled features → PCA 50 → Isolation Forest; recall@50 (random 0.048).
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at: arcs visible): mean recall pixel 0.033 / 0.08,
+  Zoobot 0.173 / 0.173, DINOv2 0.047 / 0.06. Zoobot beats only at f = 0.3; DINOv2 ties. H-emb not supported.
+  Post hoc: scaling injected cutouts by the host's clean range leaves Zoobot at 0.16 / 0.16 (not a rescaling artefact).
+- **Failed approach:** DINOv2 in timm defaults to 518 px input; `img_size=224` is required.
+- **Services:** CDS still unreachable (21:08Z, no HTTP response); #751 still waits. S3 and the Hugging Face Hub worked.
+- **Handoff:** unsupervised global embeddings closed for M2 ranking; a lens finder needs labelled JWST lenses
+  (D-010 M3 bullet). Next: TASKS Next M2 / Later items; #751 when CDS is reachable.
+
+## 2026-11-07: SMACS `f200w_384` third epoch (12774): frozen rule undetermined; 2026 position reproduced post hoc (TASKS Next M2, D-017 addendum 3)
+- **Plan first** (`results/smacs_jwst3/epoch3_384/PLAN.md`); `scripts/smacs_epoch3_384.py` reuses the image-level
+  centroid functions; `decide` unit-tested. New data: program 12774 o002 (SN Atalanta follow-up, 2026-07-06).
+- **Validation:** +20 mas injections on 12774 cutouts recovered to ≤ 0.043 mas (n = 10 per band).
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): 2736 → 12774 residual 25.87 / 21.17 mas (F150W /
+  F444W), 4.3° / 12.5° from the 2736 → 6882 vectors; F444W 0.9 mas below the peer p95 (22.07): undetermined.
+  Post hoc: 6882 → 12774 residual 1.69 / 3.48 mas (below the peer median), so the two 2026 programs agree and a
+  6882 systematic is disfavoured; motion (≈ 6 mas/yr, star) and a 2736 systematic remain.
+- **Services:** CDS still unreachable (20:10Z, connection reset; XMatch 503); #751 still waits. MAST API and S3 worked.
+- **Handoff:** astrometric route for `384` closed (no 2736-independent early epoch in MAST); record needs
+  spectroscopy. Next: image embeddings (TASKS Next M2); #751 when CDS is reachable.
+
+## 2026-11-07: SMACS `f200w_1816` / `f200w_384` image-level two-epoch centroids: 1816 no motion detected, 384 undetermined (TASKS Next M2, D-017 addendum 2)
+- **Plan first** (`results/smacs_jwst3/epochs_1816_384_img/PLAN.md`); `scripts/smacs_epochs_img.py` (`decide`
+  unit-tested); S3 byte-range cutouts, 2-D Gaussian centroids, peer frame tie and leave-one-out null.
+- **Validation:** synthetic +20 mas shifts recovered to ≤ 0.031 mas (30 peers per band).
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): `1816` residual 1.53 / 2.45 mas (F150W /
+  F444W), below the peer median in both: no motion detected (peer p95 4.69 / 6.51 mas/yr). `384` 25.03 / 22.61 mas:
+  F150W above all 16 peers, F444W below the peer p95 (27.60): undetermined. Post hoc: the two bands point 12.3°
+  apart (~6 mas/yr if motion); suggestive, not established.
+- **Handoff:** next: a third epoch covering `384` (check later programs' footprints), else close both records
+  as "compact, unresolved; needs spectroscopy"; image embeddings (TASKS Next M2).
+
+## 2026-11-07: SMACS `f200w_1816` / `f200w_384` two-epoch check (2736 → VENUS 6882): undetermined (TASKS Next M2, D-017 addendum)
+- **Plan first** (`results/smacs_jwst3/epochs_1816_384/PLAN.md`); `scripts/smacs_epochs_1816_384.py` (`decide`
+  encodes the frozen rule, unit-tested); CATs and cutouts from S3 (MAST portal API "Request failed").
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): frozen rule `undetermined` for both, since no
+  F444W catalog pair exists, yet a compact source is visible at both positions in all four F444W cutouts (post hoc, not
+  stored). F150W
+  only: residual 6.89 / 20.95 mas (D-017 significance 5.18 / 17.41), Δm +0.015 / +0.092. Post hoc, 8 peers of
+  similar magnitude and size (same tie) scatter by a median of 12.97 / 11.41 mas; the targets exceed 2 / 8 and 7 / 8
+  of them (not significant with n = 8). The D-017 error model (1.33 / 1.20 mas) is ~10× too small for faint
+  compact sources (D-017 addendum).
+- **Failed approach:** catalog-only two-epoch vetting for ~26 mag compact sources (no F444W rows; error model not
+  calibrated there).
+- **Services:** CDS (SIMBAD, XMatch) still unreachable (18:10Z, connection reset); #751 still waits. S3 worked.
+- **Handoff:** next: image-level F444W centroids with a peer-calibrated tie (new plan), or retire the two
+  records as "compact, unresolved; needs spectroscopy"; image embeddings (TASKS Next M2).
+
+## 2026-11-07: Cutouts: north-up panels and shared brightness scaling (TASKS Next M2, D-005 addendum)
+- `viz.north_up` (local sky Jacobian of the cutout WCS; NaN-aware bilinear); `contact_sheet(north_up=,
+  scale="panel"|"band"|"all")`, `cutout_png(north_up=)`. Default orientation and scale unchanged; the sheet
+  footnote now states the orientation (default PNG text changes).
+- **Validated** (`results/viz_north_up/RESULT.md`): synthetic rotations, both parities and a mosaic-offset WCS
+  (unit tests); SMACS F200W real cutouts (35.39° WCS rotation): 10 / 11 catalogued pairs matched within 4 px
+  (max 3.47 px; post hoc rule), the miss an elongated galaxy; stored-orientation control ≤ 0.199; contact sheets
+  looked at.
+- **Failed approaches:** nearest neighbour dropped a one-pixel artefact at 210°; `mode="constant"` blanked the
+  last row and column of an identity transform; a 0.5 coverage threshold filled isolated NaN pixels.
+- **Services:** CDS (SIMBAD, XMatch) still unreachable (17:10Z, connection reset); #751 still waits. S3 worked.
+- **Handoff:** next: wire `north_up` / `scale` into pipeline configs (contact-sheet options) or image embeddings
+  (TASKS Next M2); `f200w_1816` / `f200w_384` still need a vetting route.
+
+## 2026-11-07: Program 4043 F444W grism: pipeline c1d not adopted; covers no record that needs a spectrum (TASKS Next M2, D-110)
+- **Plan first** (`results/grism_4043/PLAN.md`); scripts `grism_4043_coverage.py`, `grism_4043_lines.py` (frozen
+  rule, unit-tested before the run but committed with the result), `grism_4043_fluxcheck.py` (post hoc).
+- **Result** (`RESULT.md`, `coverage.json`, `lines_2915.json`, `fluxcheck.json`; spectrum plot looked at): only
+  `f200w_2915` has a pipeline c1d spectrum; `f200w_2804`, `f200w_1816`, `f200w_384` lie outside the footprint. The
+  2915 line test failed its injection gate (0.71 / 0.655 / 0.0 < 0.90), so no verdict; post hoc, c1d levels are a
+  median 23–26× the imaging flux. Grism route closed for the open SMACS records (post hoc: rests on coverage and
+  the flux check, not on the plan's outcome rule).
+- **Failed approach:** a "both dispersions" line rule: Paβ is on both spectra in only 9 / 200 draws (grismc ends
+  at 4.7579 µm); the window argmax has no band-edge mask. `/code-review` fixes: NaN injections off the spectrum,
+  the zero-amplitude "rate" dropped (not a rate), fluxcheck guard; the rule functions were committed with the result.
+- **Services:** CDS (SIMBAD, XMatch) still unreachable (16:08Z); MAST API timed out, MAST TAP and S3 worked; #751 still waits.
+- **Handoff:** next: image embeddings (TASKS Next M2) or cutouts north-up; `f200w_1816` / `f200w_384` still need a
+  vetting route.
+
+## 2026-11-07: SMACS MIRI colours from DJA fixed apertures: not adopted (TASKS Next M2, D-013 addendum)
+- **Plan first** (`results/miri_dja_colours/PLAN.md`, DJA v7.4 0.7″ aperture); runs `20261107T151133Z-675b4a49`
+  (`configs/smacs_jwst3_miri_dja.yaml`) vs `20261107T151133Z-0490f84e`; rules V / C / B as tested functions in
+  `scripts/miri_dja_colours.py`.
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): V passes (MAD 0.058), C passes (134 / 160), B
+  = no bias (F770W−F1000W ρ `aper50` +0.067, `dja07` +0.053, 124 rows); pipeline MIRI colours kept. Top-20 Jaccard
+  0.60 vs baseline. Post hoc: F1000W−F1500W ρ −0.335 / −0.367 is not removed by a fixed aperture (cause untested).
+- **Services:** CDS (SIMBAD, XMatch) still unreachable (15:12Z, proxy tunnel closed); #751 still waits.
+- **Handoff:** next: image embeddings (TASKS Next M2) or the NIRCam F444W grism item; `f200w_1816` / `f200w_384`
+  still need a vetting route.
+
+## 2026-11-07: SMACS point-source screen v2 (locus 20–24 mag): not validated (TASKS Next M2, D-022 addendum 7)
+- **Plan first** (`results/smacs_jwst3/point_source_v2/PLAN.md`, stating that the window was chosen after v1); run
+  `20261107T141219Z-86cb61bb` (ranks reproduce #766); `scripts/smacs_point_source.py --plan v2` (`decide_v2`,
+  `held_out_by_group` unit-tested before the run).
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): cut 2.7257 px from 101 stars; V1a 0.6909 / 0.9348
+  and V1b (spatial halves) 0.9608 / 0.76 fail; V2 0 / 19. The plan's expectation that V1a would pass was wrong (the
+  MAD narrowed). Only 5 stars at 24–27 mag, so no size label is possible at the targets' magnitude here.
+- **Failed approach:** constant-width `flux_radius` locus on SMACS, closed (post hoc: median 2.649 px at 20–20.7 mag);
+  a magnitude-dependent locus or a saturation flag stays open. `/code-review` fixes: a failed gate wins over an
+  unsplit one, RA-wrap guard, unlabelled target rows carry `below_cut`.
+- **Services:** CDS XMatch still refuses Gaia (14:19Z; host resets at 14:08Z); #751 still waits.
+- **Handoff:** next: MIRI fixed-aperture colours (TASKS Next M2), which could also place `f200w_1816` / `f200w_384`.
+
+## 2026-11-07: SMACS point-source screen on DJA `flux_radius`: not validated (TASKS Next M2, D-022 addendum 6)
+- **Plan first** (`results/smacs_jwst3/point_source/PLAN.md`); run `20261107T131039Z-cd7a1929` (ranks reproduce #765);
+  `scripts/smacs_point_source.py` (rule functions unit-tested before the run).
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): locus cut 2.9605 px from 113 Gaia-split stars;
+  V1 held-out star recovery 0.7333 / 0.9057 fails (≥ 0.90 both ways); V2 passes (0 / 19 ICLv2 images below the cut).
+  No screen; `f200w_1816`, `f200w_384` stay for normal vetting. Post hoc: 9 / 14 locus outliers are brighter than 20 mag.
+- **Services:** CDS XMatch still refuses Gaia (13:11Z); the Gaia `field` fallback carried the star split; #751 still waits.
+- **Handoff:** next: re-freeze the screen with a 20–24 mag locus window or a saturation flag, or MIRI fixed-aperture colours.
+
+## 2026-11-07: SMACS eazy `z_phot = -1` rows are compact; coverage criterion not met (TASKS Next M2, D-022 addendum 5)
+- **Plan first** (`results/smacs_jwst3/zphot_nofit/PLAN.md`); run `20261107T121058Z-86f3f464`;
+  `scripts/smacs_zphot_nofit.py` (rule unit-tested before the run).
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): 156 no-fit rows, none below the fitted
+  `nusefilt` 5th percentile (frozen coverage criterion not met); `flux_radius` median 1.972 px vs fitted 10th percentile 3.105 px, also at fixed
+  `ref_mag` (post hoc). Frozen rule: H-star supported. No screen adopted; a validated point-source screen is queued.
+- **Services:** CDS (SIMBAD, XMatch) unreachable from the cloud session (12:10Z, proxy tunnel closed); #751 still waits.
+- **Handoff:** next: build and validate the SMACS point-source screen (TASKS Next M2), or MIRI fixed-aperture colours.
+
+## 2026-11-07: DJA z_phot as a SMACS ranking stratifier: not adopted (TASKS Next M2, D-022 addendum 4)
+- **Plan first** (`results/smacs_jwst3/zphot_stratify/PLAN.md`). Run `20261107T111137Z-3978d5de` of
+  `configs/smacs_jwst3_gaia_only.yaml`; `scripts/smacs_zphot_stratify.py` (baseline reproduces all 2938 ranks).
+- **Result** (`RESULT.md`, `summary.json`, contact sheet looked at): members 614 / 2938 ranked but 2 / 20 of the top
+  20, so H0 (minority-population effect) fails the frozen rule; background-only top 9 holds 7 of the overall top 20.
+  ICLv2 images in the background stratum: the plan's raw median-rank trigger is met (2.323 > 2) but equals the
+  list-length ratio (2.306); as percentiles 0.4835 vs 0.48, so its consequence is not taken (deviation, in the PR).
+- **Post hoc:** eazy `z_phot = -1` rows are 4 / 20 of the top 20 vs 156 / 2938 ranked; 2 are screened spiked stars.
+- **Services:** CDS XMatch still refuses Gaia (11:15Z); #751 still waits for CDS.
+- **Handoff:** next unblocked: the `z_phot = -1` point-source test (TASKS Next M2), or MIRI fixed-aperture colours.
+
+## 2026-11-07: CEERS t021 with stars split: no verdict changes, background match unchanged (TASKS Then 8, D-022 addendum 3)
+- **Plan first** (`results/ceers_star_split/PLAN.md`). Run `20261107T101020Z-c9a64ce3` of `configs/reference_sample.yaml`.
+- **Result** (`results/ceers_star_split/RESULT.md`, `summary.json`, plot looked at): 6 catalogued stars (ref_mag ≤ 21.1)
+  leave the 3156 ranked CEERS rows; no verdict changes; largest move `ref_log_ci_70_50` ≤ 24 D 0.363 → 0.308; all
+  other bins and the SMACS background match move ≤ 0.010. Post hoc: 11 / 49 bright CEERS rows look point-like and blue.
+- **Services:** CDS XMatch refuses Gaia/SIMBAD tables and SIMBAD TAP resets (10:18–10:26Z); the Gaia `field` and CfA
+  mirror fallbacks carried classification. ESA Gaia TAP up. #751 still waits for CDS.
+- **Handoff:** Then 8 done. Next unblocked: Next (M2) MIRI fixed-aperture colours, or DJA photo-z as a stratifier.
+
+## 2026-11-07: SMACS f200w_3670 is a foreground star on lensed image 2.3; no lens anomaly (TASKS Then 4 closed)
+- **Plan first** (`results/smacs_jwst3/f200w_3670/PLAN.md`): star (A) vs compact lensed knot (B), rules frozen before viewing.
+- **Result** (`RESULT.md`, `summary.json`, `sheet.png`; `scripts/smacs_f3670_sheet.py`): own segment 0.81″ from the 2.3
+  arc segment; F090W−F444W −0.95 vs arc 2.3 +2.28 and counter-image 2.1 +2.41 (2.1 / 2.3 agree within 0.13 mag); six-spike
+  PSF pattern in F150W / F200W (looked at). Outcome A; the stellar-locus label is right.
+- **Services:** CDS SIMBAD TAP / XMatch still reset (09:10Z); #751 still waits.
+- **Handoff:** TASKS Then 8 (needs Gaia XMatch) is blocked on CDS; next candidates are Next (M2) MIRI fixed-aperture
+  colours or DJA photo-z as a stratifier.
+
+## 2026-11-07: Spike-geometry check for single-band streaks: no rule adopted (TASKS Then 6, D-014 addendum 7)
+- **Plan first** (`results/spike_geometry/PLAN.md`, rule A and addendum B frozen before each run; rules as functions with
+  unit tests). Runs `20261107T081028Z-c5afef2f` (CEERS) and `-369d1097` (SMACS), jwst 3.0.0 catalogs.
+- **Rule A** (radial alignment, ≥ 3 mag brighter neighbour ≤ 10″): misses the positive `f200w_2842` (13.8° > 10°), flags
+  at chance (CEERS 31 vs 28 rotated; SMACS 200 vs 93), and flags an arc segment (`f444w_1970`, looked at).
+- **Addendum B** (W1 `findsat_mrt` mask reused, F200W streamed): trail arm misses the positive, enrichment 2.5× / 1.1×
+  (< 3×); trail + row-segment arm catches it but covers 47 % / 75 % of single-band rows and 24 / 36 matched ICLv2 images.
+- **Looked at:** `f200w_2842` lies on a straight line crossing the 16″ cutout (F200W, fainter F356W) that misses the
+  4.6″ bright source; the 2026-10-08 "spike from the bright source" reading is replaced (visual).
+- **Services:** CDS XMatch still refuses Gaia/SIMBAD tables 08:11Z; #751 still waits.
+- **Handoff:** Then 4 (view f200w_3670), Then 8 (control comparability), or Next (M2) items.
+
+## 2026-11-07: MIRI `G_Lens` object is the vetted system-3 image; MIRI flux ratios of ICLv2 images: no anomaly
+- **Plan first** (`results/miri_confirm/PLAN_glens.md`, rules frozen before reading fluxes); TASKS Then 5 closed.
+- **Result** (`results/miri_confirm/RESULT.md` § MIRI `G_Lens`, `scripts/miri_fluxratio.py`, run
+  `20261107T071516Z-7e9ac450`): only top-20 `G_Lens` row is `f770w_118` (already vetted). D-032 rules on MIRI:
+  F770W 6 images (systems 1, 4) rms 0.36 mag, no flag; F1000W 8 images (1, 3, 4) flags 4.2/4.3, chromatic
+  (isophotal F770W−F1000W −1.14 / −1.91 vs `aper_total` −0.33 / −0.36), so isophote truncation. Cutouts viewed.
+- **Services:** CDS SIMBAD TAP / XMatch still reset 07:12Z; #751 still waits.
+- **Handoff:** next is Then 4 (view f200w_3670) or Then 6 (spike-geometry check).
+
+## 2026-11-07: segment-overlap MIRI band association: reaches the vetted singles but at 22–40 % chance; line closed
+- **Plan first** (`results/miri_confirm/PLAN_segoverlap.md`); TASKS Then 7. D-014 addendum 6.
+- **Code:** `scripts/miri_segoverlap.py` → `summary_segoverlap.json` (rule functions unit-tested before the run).
+- **Result** (`results/miri_confirm/RESULT.md` § Segment-overlap band association): post hoc validation: all 232 F770W
+  pairs within 0.1″ overlap ≥ 0.75. The vetted `_221`, `_239`, `_118`, `_240` merge at every f, but the extra pairs'
+  chance fractions are 0.395 / 0.345 / 0.303 / 0.221 at f 0.1–0.75, all above 0.10: no f adopted
+  (post hoc corrected counting after review: 0.280–0.174, still none). MIRI association
+  stays 0.1″; association line closed with the stated "single band" limitation. Segmentation view of the five
+  inspected (scratch, not tracked).
+- **Handoff:** TASKS Then 7 is done apart from the limitation; next candidates are Then 4 (view f200w_3670), Then 5
+  (vet MIRI `G_Lens`) or Then 6 (spike-geometry check). #751 still waits for CDS XMatch.
+
+## 2026-11-07: size-aware MIRI band association: passes the chance rule at α 0.25 but does not explain the vetted singles
+- **Plan first** (`results/miri_confirm/PLAN_sizemerge.md`); TASKS Then 7. D-014 addendum 5.
+- **Code:** `catalog.merge_bands(size_factor=α)`, pipeline key `stages.catalog.merge_size_factor` (default off);
+  `scripts/miri_sizemerge.py` → `summary_sizemerge.json`.
+- **Result** (`results/miri_confirm/RESULT.md` § Size-aware band association): α = 0.25 adopted (31 added pairs,
+  chance share 0.040; 0.115 at α = 0.5). Only 1 / 4 vetted singles merge (plan: 3 / 4), so the radius is not the
+  explanation. Re-rank (run `20261107T051243Z-b065bb6d` vs `20261107T051306Z-bfc1921b`): gate 168 both, top-20
+  Jaccard 0.739, two new F1500W `blue_dropout` rows (split or diffuse segments by eye, unvetted). Contact sheet
+  viewed. Not the MIRI default.
+- **Failed approach:** a common shift for all non-reference bands left them aligned with each other (93 "chance"
+  pairs at 0.1″, not stored); fixed with per-band rotated shifts after that first, invalid run (whose table showed no α passing); the frozen rule was applied to the fixed test (deviation, in RESULT).
+- **Services:** CDS XMatch HTTP 503 (not stored) / SIMBAD TAP unreachable again 05:08Z; #751 still waits.
+- **Handoff:** next is a segment-overlap MIRI band association (shared footprint pixels across bands; plan first).
+
+## 2026-11-07: vetting of the five new MIRI top-20 singles: all ordinary; "single band" is a merge-radius effect
+- **Plan first** (`results/miri_confirm/PLAN_vet.md`); TASKS Then 7. Record:
+  `docs/candidates/smacs_miri_f770w_top20_singles.md`, `results/miri_confirm/vet_xband.json`.
+- **Re-run** `20261107T042021Z-8f4189cd` reproduces #754's top 20 exactly (first attempt failed on a MAST proxy reset).
+- **Result:** `_239` the BCG (NED z 0.391 SLS), `_240` a cluster member (z 0.3915 SLS), `_118` Mahler+2022 image 3.1
+  (z 1.99 SLS), `_221` a deblended z 1.1616 galaxy, `_176` a faint z_phot 0.34 galaxy (hypothesis). None unexplained.
+  4 / 5 have F1000W/F1500W counterparts at 0.18–0.66″, beyond the 0.1″ merge radius: plan trigger met. Contact
+  sheets viewed.
+- **Services:** SIMBAD via the CfA TAP mirror, NED and ESA Gaia TAP worked; CDS XMatch and CDS SIMBAD TAP still fail
+  (#751 waits).
+- **Handoff:** next is a size-aware MIRI band association (plan first), then re-rank (TASKS Then 7).
+
+## 2026-11-07: MIRI deblend-fragment check: frozen mechanism not supported; all five new top-20 singles go to vetting
+- **Plan first** (`results/miri_confirm/PLAN_fragments.md`, committed before measuring); TASKS Then 7.
+- **Result** (`results/miri_confirm/RESULT.md` § Deblend-fragment check, `summary_fragments.json`,
+  `scripts/miri_fragments.py`; MAST L3 F770W cat + segm, CAL_VER 3.0.0): bright-adjacency 14 / 240; overall CI
+  difference p 1.1e-5 but too few per flux tertile, so the frozen rule says not supported. Bright-adjacent: 0 / 97
+  baseline, 1 / 45 admitted, 1 / 5 new top 20 (`_240`). D-014 addendum 4.
+- **Post hoc:** 4 / 5 at the CI_50_30 flat-profile ceiling 2.409; `_221`, `_239` footprints exceed the background
+  annulus' inner radius (contamination hypothesis). Contact sheet viewed.
+- **Deviation:** baseline = 97 NIRCam-matched gate passers (the all-113 list was not stored).
+- **Handoff:** #751 still waits for CDS (connection reset 03:08Z). Next: `/vet-candidate` on the five.
+
+## 2026-11-07: MIRI band-restricted NIRCam confirmation wired into the pipeline; gate 113 → 168
+- **Plan first** (`results/miri_confirm/PLAN_rerank.md`); TASKS Then 7.
+- **Code:** sample block `position_confirmation` (`photometry.load_detection_positions`,
+  `join_position_confirmation`), `quality.assess_sources(confirm_bands=...)`, pipeline stage
+  `photometry.join_position_confirmation`; config `configs/smacs_jwst3_miri_confirm.yaml`. D-014 addendum 3.
+- **Result** (`results/miri_confirm/RESULT.md` § Re-rank, `summary_rerank.json`, `scripts/miri_rerank_compare.py`;
+  runs `20261107T021815Z-a98aae0e` vs `20261107T022631Z-036f249e`): gate 168 (frozen expectation met; the 55
+  admitted equal #752's F770W/F1000W matches). Top-20 Jaccard 0.60; all 5 new entries are F770W singles; contact
+  sheet viewed: 3 sit on extended light of bright neighbours, 1 elongated faint feature by a compact source, 1
+  faint compact source. Below the plan's "more than half" stratum trigger.
+- **Failed:** first launch hit a MAST proxy reset on `list_products` (retry worked); CDS SIMBAD TAP and XMatch still
+  unreachable (classify fell back), so #751 stays waiting.
+- **Handoff:** next is a deblend-fragment check for the high-CI new singles (TASKS Then 7), then `/vet-candidate`.
+
+## 2026-11-07: MIRI per-band confirmation gate: F770W and F1000W pass, F1500W and F1800W are at chance
+- **Plan first** (`results/miri_confirm/PLAN_bands.md`): the #752 gate per detection band, n ≥ 15.
+- **Result** (`results/miri_confirm/RESULT.md` § Per-band gate, `summary_bands.json`): re-run reproduces #752's
+  matched lists exactly. F770W 45 / 66 vs chance 0.046, F1000W 10 / 20 vs 0.020 (adopt); F1500W 3 / 42 vs 0.069,
+  F1800W 3 / 35 vs 0.057 (not adopted). D-014 addendum 2. Ranking unchanged.
+- **Handoff:** #751 still waits for CDS (connection reset again 01:08Z). Next: position-only DJA join for MIRI plus
+  `confirm_bands` in the quality gate, then MIRI re-rank (TASKS Then 7).
+
+## 2026-11-07: SMACS MIRI single-band detections: 61 / 163 have a NIRCam counterpart, F770W real, F1500W/F1800W near chance
+- **Plan first** (`results/miri_confirm/PLAN.md`); TASKS "Then" 7, D-014 "Revisit if".
+- **Result** (`results/miri_confirm/RESULT.md`, `scripts/miri_confirm.py`): jwst 3.0.0 MIRI run (908 sources, 113
+  pass the gate). Of the 163 sources failing only `single_band`, 61 match a DJA v7.4 NIRCam source (S/N ≥ 5,
+  0.3″) vs a 0.051 shifted-position chance rate: frozen rule "adopt". By band F770W 45 / 66, F1000W 10 / 20,
+  F1500W 3 / 42, F1800W 3 / 35. Positive control: gate-passing sources match 97 / 113. Contact sheet viewed:
+  unmatched F770W singles lie on star spikes or halos; unmatched F1800W ones are noise or edge.
+- **Deviation:** not wired into the pipeline (about 8 expected chance confirmations, mostly F1500W/F1800W; a band
+  restriction is post hoc). Ranking unchanged.
+- **Handoff:** #751 (XMatch cause) still waits for a session that reaches CDS (unreachable again 2026-11-07
+  00:08Z). Next: frozen band-restricted MIRI confirmation join and MIRI re-rank; CEERS star split re-run (after
+  #751); Zoobot/DINOv2 reuse check.
 
 ## 2026-11-06: SMACS vs CEERS t021 ranked features differ strongly, carried by z_phot cluster members
 - **Plan first** (`results/science_control_features/PLAN.md`, frozen rule as a tested function); TASKS "Then" 8.

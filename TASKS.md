@@ -12,6 +12,7 @@ Evidence for the current priorities: D-023 (owner, 2026-10-08), D-025/D-026 and 
 Rules, weekly split (45 % routine search / 30 % high-risk / 15 % verification / 10 % upkeep), units and ledger:
 `docs/state/trial.md`. Provisional conclusions of open needs-human PRs, and what is "done; do not redo":
 `docs/state/pending.md`.
+- **Trial ended 2026-11-09; review written** (`docs/audits/2026-11-09-trial-review.md`, D-083 addendum: recommend adjust). Owner decision pending; rules unchanged until then.
 - **X1 far-side SV hot spots at Sgr A*** closed 2026-10-13 (gates passed as written, 3.7 / 20 h; the tool is cross-checked, the position comparison is exploratory, the S2 flux-contrast observable is untested; no candidate): conditional results and
   the reopen inputs are in `docs/state/units/X1.md` "Closure". Tracer: `scripts/x1_tracer.py` (angles and image
   weights verified by second routes, `scripts/x1_s4.py`, `scripts/x1_s4b.py`).
@@ -147,6 +148,9 @@ Rules, weekly split (45 % routine search / 30 % high-risk / 15 % verification / 
 - **MACS J0308 grid 2026-10-27** (`results/transients/macs0308_grid/RESULT.md`): 5293 o005 → 6882 o015, F300M / F410M,
   outcome U (G1 0.518); SN Ares not a hit; 27 groups instrumental, incl. a fixed-offset bright-star image (8.3″,
   PA 120°). Next grid: MACS J2129 4903 o004 → 6882 o040 (plan first).
+- **SN Ares image order 2026-11-08** (`results/lens_consistency/macs0308_ares/RESULT.md`, D-034 addendum 2026-11-08):
+  both RELICS MACS0308 models put Ares first (later images 57.21–85.44 yr; published JWST-era 72–79.1 yr): `agrees`,
+  no lens-model residual. Reopen when a JWST-era MACS0308 model becomes public (image-level comparison).
 - **Two-epoch inventory, 15 more clusters 2026-10-27** (`results/transients/epoch_inventory_ext/RESULT.md`): 8 `core`
   pairs on MACS J0308, Abell 1689, MACS J2129.4-0741, MACS J0138. Next grid: MACS J0308 5293 o005 → 6882 o015 or
   MACS J2129 4903 o004 → 6882 o040 (plan first; known-transient check first).
@@ -157,7 +161,8 @@ Rules, weekly split (45 % routine search / 30 % high-risk / 15 % verification / 
 
 - **New-data screening 2026-10-24** (`results/screening_2026_10_24/SCREEN.md`; **closed by the owner 2026-10-24**):
   - Sunrise n0153: no new epoch;
-  - S1063 1316 / 1557: 116.28VK.001 releases 2026-11-20 to 2027-03-12;
+  - S1063 1316 / 1557: 116.28VK.001 releases 2026-11-20 to 2027-03-12; first cube (2.5 ks on 1316) not material
+    (re-assessed 2026-11-20, `SCREEN.md`); re-assess after 2027-01-12 (1316, +19.8 ks) and 2027-03-12 (1557, +38.4 ks);
   - Abell 370 1565: unused GO 5890 F150W (37 ks) and F210M exist. The estimated uncertainty of the F150W/F200W flux
     ratio (not a magnitude error) is 0.14–0.21 now and 0.13–0.16 after 2027-01-28. Optimistic, includes an F210M →
     F200W-equivalent exposure conversion, not measured: it does not establish the ≤ 0.15 reopen condition.
@@ -409,7 +414,7 @@ Independent program; takes no resources from MOA-II, S1, E1/D1 or data validatio
      P 0.05 at σ_ε 0.273 / 0.320; S1063 vs a common pooled rate, conditional, P 0.078–0.121, post hoc). ~~Calibrate on
      weak-shear rows~~ done 2026-10-20 (`results/arcs/null-calibration/RESULT.md`: 9 anti vs 11.06 / 9.14, no excess;
      σ̂_ε 0.24 / 0.27, f̂ 0 / 0.06 with wide intervals; frozen label "explains" rests on f̂ only, in substance no power;
-     no further calibration from these tables). Next, optional: VENUS (6882) clusters with
+     no further calibration from these tables). ~~Model swap of the pooled anti rows~~ done 2026-11-08 (`results/arcs/anti-model-swap/RESULT.md`, D-024 addendum 8: `mixed`, 4 / 6 stay anti in a second model, control 0.868; all 4 outside MACS0417 persist; model choice does not explain the excess). ~~Blend / clump-pair check of the pooled anti rows~~ done 2026-11-08 (`results/arcs/pooled-census/RESULT.md`, D-024 addendum 9: frozen `explained`, P 0.484; post hoc the 3 single-component anti rows 2194, 581, 2157 stay above shape noise in their class, P 0.024). ~~Photo-z contamination of 581 / 2157 / 2194~~ done 2026-11-08 (`results/arcs/photoz-contam/RESULT.md`, D-024 addendum 10: `mixed / undetermined`, no public spec-z, the F606W − F814W red sequence fails its gate). ~~Second-band shapes of 2194 / 581 / 2157~~ done 2026-11-08 (`results/arcs/anti-bands/RESULT.md`, D-024 addendum 11: blend veto passed, 3 `same_axis`, rows stay open). ~~Empirical shape prior~~ done 2026-11-08 (`results/arcs/shape-prior/RESULT.md`, D-024 addendum 12: CEERS prior has a thinner tail than σ_ε 0.26; excess persists, B 6 vs 1.392, P 0.0031). ~~Model shear error at the 3 rows~~ done 2026-11-08 (`results/arcs/anti-shear-error/RESULT.md`, D-024 addendum 13: 2194 `model_sensitive` (mixed in Zitrin and WSLAP), 581 `robust` (anti in 100 / 100 Lenstool realisations), 2157 untested). ~~2157 under the Zitrin `range/` maps~~ done 2026-11-08 (`results/arcs/anti-shear-error-2157/RESULT.md`, D-024 addendum 14: `robust`, anti in 100 / 100 realisations; byte-range strip route validated). ~~Public spectral coverage~~ done 2026-11-08 (`results/arcs/spec-coverage/RESULT.md`, D-024 addendum 15: 2157 has one public MUSE cube, 581 none). ~~2157 MUSE redshift, first try~~ done 2026-11-08 (`results/arcs/muse-2157/RESULT.md`, D-024 addendum 16: gate M failed as frozen, 2157 `undetermined`). ~~2157 MUSE second plan~~ done 2026-11-08 (`results/arcs/muse-2157-v2/RESULT.md`, D-024 addendum 17: gate M2 passed, 2157 `undetermined`, [O II] 82.5 % at 1.6e-17 aperture flux; MUSE route closed at this depth). ~~581 under the GLAFIC v3 `range/` maps~~ done 2026-11-08 (`results/arcs/anti-shear-error-581-glafic/RESULT.md`, D-024 addendum 18: `undetermined`, the 0.4″ realisation grid fails gate V2 at 581 only; post hoc GLAFIC has a galaxy-scale κ peak 0.2″ from 581, Lenstool none). Next: 2157 only with deeper spectroscopy or a JWST grism; 581 only with new spectroscopy, a further independent model, or a public RELICS GLAFIC member list (does the model treat 581 as a member?; ~~answered~~ addendum 19: GLAFIC member). ~~Single-component class after vetting~~ done 2026-11-09 (`results/arcs/anti-ledger/RESULT.md`, addendum 20: 1 vs 0.572, P 0.440, excess not supported; 2157 the one open row). Next, optional: VENUS (6882) clusters with
      RELICS/CLASH maps (no photo-z yet); Bullet (LAM atlas Lenstool model, JWST 4598) once a photo-z source exists;
    - ~~arc curvature~~ — done (D-024 addenda 5–6): forward-modelled curvature, 5 testable arcs all as predicted (El
      Gordo 2527 explained by its model); critical curves at z_s = 1, 2, 4 still open;
@@ -451,8 +456,9 @@ Independent program; takes no resources from MOA-II, S1, E1/D1 or data validatio
        new known streak as its gate);
      - ~~re-run MACS0717 radial when a photo-z catalogue exists~~ done 2026-10-17 with ASTRODEEP-FF photo-z (no flag, max 5 lines,
        p 0.69; `results/radial_macs0717/RESULT.md`; photo-z cover ~17 % of rows);
-     - `forced_check`: match and search radii scaled to the image-plane rms when it exceeds 1″; classify model copies of
-       unpredicted catalogued images automatically (D-041);
+     - `forced_check`: ~~match and search radii scaled to the image-plane rms when it exceeds 1″~~ not adopted 2026-11-08 (`results/lens_consistency/rms_radii/RESULT.md`, D-034 addendum 2026-11-08: the rms is outlier-driven in 6 / 10 scalable stored tables; next, only with its own frozen gate, a robust median-based scale); ~~classify model copies of
+       unpredicted catalogued images automatically (D-041)~~ tried 2026-11-08 (`results/lens_consistency/model_copy_rule/RESULT.md`,
+       D-041 addendum: gate G fails as frozen, `absent` 5 vs 3, system-7 pair; diagnostic only); ~~D-042's one-to-one second copy rule as a function~~ tried 2026-11-08 (`results/lens_consistency/copy_rule_unique/RESULT.md`, D-042 addendum: gate U fails on MACS0416 system 122, whose hand copy reading is not reproduced; both copy rules stay by-eye; route closed); ~~D-037 repeated-pair / model-dependent-μ functions on a second field~~ done 2026-11-08 (`results/lens_consistency/d037_rules_a2744/RESULT.md`, D-037 addendum b: route check fails as frozen on a VizieR id alias; post hoc gate A passes 6 / 6 on Abell 2744); ~~a `d037_label` diagnostic column in `images --forced-image`~~ done 2026-11-08 (`--shared-imageplane`, `results/lens_consistency/d037_label/RESULT.md`, D-037 addendum c: reproduces gate R 3 / 3 on MACS1149);
      - ~~MACS0417 / MACS1423 published images vs CANUCS v1 maps~~ done 2026-10-21
        (`results/lens_consistency/macs0417_images/RESULT.md`): gate K fails for every model (CANUCS rms 1.12″ / 1.59″, one
        central image each: MACS0417 1b.4, MACS1423 1.5; RELICS v1 9.3″, maps load correctly); post hoc without them
@@ -521,11 +527,11 @@ Independent program; takes no resources from MOA-II, S1, E1/D1 or data validatio
        read each second model's own source z for the 41 z_m_limit systems;
      - ~~MACS1149 `no_reference` rows~~ — done (D-037 addendum 2026-10-14, `m1149_refs.py`): 11 rows, 0 `absent`, none
        unmet in both models;
-     - MACS1149: ~~`macs1149-sharon` in `MODELS`~~ done 2026-10-20 (`results/lens_consistency/macs1149_sharon/RESULT.md`: maps gate passes, gold-image gate fails as written on system 9 off the map; use inside the footprint only); ~~D-041 cross-model rule with it on the 16 CATS extra rows~~ done 2026-10-21 (`results/lens_consistency/macs1149_crossmodel/RESULT.md`: gate 38 / 39; one frozen flag, system 16 at its fitted z, D-037's case; tally unchanged); the D-037 rules as code in `forced_check` (open); re-run `images` with CANUCS DR1
+     - MACS1149: ~~`macs1149-sharon` in `MODELS`~~ done 2026-10-20 (`results/lens_consistency/macs1149_sharon/RESULT.md`: maps gate passes, gold-image gate fails as written on system 9 off the map; use inside the footprint only); ~~D-041 cross-model rule with it on the 16 CATS extra rows~~ done 2026-10-21 (`results/lens_consistency/macs1149_crossmodel/RESULT.md`: gate 38 / 39; one frozen flag, system 16 at its fitted z, D-037's case; tally unchanged); the D-037 rules as code in `forced_check`: repeated-pair and model-dependent-μ functions pass gate R on MACS1149 2026-11-08 (`results/lens_consistency/d037_rules/RESULT.md`, defining field only; next a second-field gate; fitted-z and BCG-annulus rules not coded); re-run `images` with CANUCS DR1
        photo-z; ~~fix system 16's z~~ — done (D-037 addendum 2026-10-14: z ≈ 2.5–2.9 from the pair in both models; CANUCS
        5106117 is a possible far image; a spectrum would settle both; ~~published spec-z~~ checked 2026-10-20, none
        (`results/lens_consistency/macs1149_s16_specz/RESULT.md`: Treu+16 and DJA NIRSpec v4.4; 16.2's CANUCS PRISM
-       spectrum is ungraded; ~~DJA v4.6~~ checked 2026-10-21, still ungraded (`macs1149_s16_specz/dja_v46/RESULT.md`); recheck when a DJA table newer than v4.6 appears); evaluate the CANUCS
+       spectrum is ungraded; ~~DJA v4.6~~ checked 2026-10-21, still ungraded (`macs1149_s16_specz/dja_v46/RESULT.md`); recheck when a DJA table newer than v4.6 appears; none by name 2026-11-08); evaluate the CANUCS
        lens models (see the CANUCS item above);
      - `bayes.dat` position spreads: not needed (D-045: 0.2–0.4″, inside the 1″ radius). UNCOVER v2.0 passes the
        gate (D-041 addendum 2026-10-14). The cross-model rule on every forced row is null (CHANGELOG 2026-10-14);
@@ -535,11 +541,11 @@ Independent program; takes no resources from MOA-II, S1, E1/D1 or data validatio
 2. **Cluster fields** (done: #30–#32, D-026). Run the lens-model checks per field:
    - El Gordo: Caminha+2023 multiple images and magnification maps (CDS);
      Third-image candidates 6c / 13c / 20c (D-034 addenda ay, az): no public spectrum (DJA v4.6 has no El Gordo rows,
-     MAST no NIRSpec; addendum ba); recheck when a DJA table newer than v4.6 or an El Gordo NIRSpec program is public;
+     MAST no NIRSpec; addendum ba); recheck when a DJA table newer than v4.6 or an El Gordo NIRSpec program is public (rechecked 2026-11-08: neither, `a2744_s700_nirspec/side_checks.json`);
    - Abell 2744: UNCOVER v2.0 maps (validated 2026-10-14, `scripts/a2744_uncover.py`);
    - **Done (D-030):** `validate --model elgordo-caminha23 | abell2744-bergamini23` reproduces Lenstool's χ²
      (82.53 vs 80.22; 146.64 vs 146.60). No image-position anomaly. Next:
-     - `images --forced-image`: done for El Gordo (D-034) and Abell 2744 (D-036); 700.1: both models merge a/b at z_spec 2.3151; vetted 2026-10-20 (D-036 addendum c): undetermined, two modelled members nearby (group halo O4 at 4.4″); parked until a local re-fit or spectra;
+     - `images --forced-image`: done for El Gordo (D-034) and Abell 2744 (D-036); 700.1: both models merge a/b at z_spec 2.3151; vetted 2026-10-20 (D-036 addendum c): undetermined, two modelled members nearby (group halo O4 at 4.4″); parked until a local re-fit or spectra; NIRSpec coverage checked 2026-11-08 (`results/lens_consistency/a2744_s700_nirspec/RESULT.md`, D-036 addendum 2026-11-08: `no new input`; no a/b spectrum, z_spec is from the c knots; 8204 misses 700.1); recheck when 6793 / 9645 is released;
      - search radii from `bayes.dat` instead of a fixed 1″;
      - ~~Abell 2744 multiplicity residual~~ — done (D-045): model resolution at folds. Next: `bayes.dat` μ errors in
        `fluxratios` (Abell 2744 and El Gordo chains validated; El Gordo's chain uses σ² = a·b, D-045);
@@ -659,32 +665,58 @@ Independent program; takes no resources from MOA-II, S1, E1/D1 or data validatio
 
 ## Then (M1 follow-through, after the M3 items)
 4. ~~**Star-stratum sources with NED galaxy matches**~~ done 2026-11-06 on jwst 3.0.0 (`results/smacs_jwst3/star_ned/RESULT.md`:
-   3 / 139, no rule change; f090w_1561 likely a compact cluster member in the locus). Open: view f200w_3670 (spikes, adjacent arc). Original (run `20261007T162133Z-2511977c`):
+   3 / 139, no rule change; f090w_1561 likely a compact cluster member in the locus). f200w_3670 viewed 2026-11-07
+   (`results/smacs_jwst3/f200w_3670/RESULT.md`): a spiked foreground star on the end of arc 2.3; 2.1 / 2.3 colours agree. Original (run `20261007T162133Z-2511977c`):
    - `f090w_1719`: NED `[NDA2023] 00713`, type G, 0.03″.
    - `f200w_2054`: a stellar-locus member 0.23″ from the lensed image NED `[MJR2023] 002.3`; it has spikes, and an
      arc lies next to it.
-5. **Vet MIRI's known `G_Lens` object** with `/vet-candidate` and `scripts/vet_evidence.py`.
-6. **Spike streaks confirmed by a coincident DJA object** (D-014 "Revisit if"; run `20261007T202419Z-65728e80`): CEERS
-   `f200w_2842` (#4) is detected in F200W only, with ellipticity 0.95 and area 376 px. A bright source lies 4.6″
-   away, and a DJA object sits 0.04″ off. Test single-band, highly elongated detections near bright sources
-   (a spike-geometry check), without dropping lensed arcs.
-7. **MIRI confirmation** (D-014 limitation): MIRI passes 103 of 530. Confirm MIRI detections with NIRCam
-   counterparts. SMACS and CEERS now both have DJA confirmation.
+5. ~~**Vet MIRI's known `G_Lens` object**~~ done 2026-11-07 (`results/miri_confirm/RESULT.md` § MIRI `G_Lens`): the only
+   top-20 `G_Lens` row is the vetted `f770w_118` (system 3); MIRI flux ratios of ICLv2 systems 1, 3, 4: no anomaly
+   (F1000W 4.2/4.3 flags chromatic, isophote truncation).
+6. ~~**Spike streaks confirmed by a coincident DJA object**~~ done 2026-11-07 (`results/spike_geometry/RESULT.md`, D-014
+   addendum 7): neither radial alignment to a bright neighbour (chance level, misses `f200w_2842`) nor the W1
+   `findsat_mrt` streak mask (misses it, or covers 47–75 % of single-band rows) passes its frozen rule; `f200w_2842` lies
+   on a long horizontal linear feature, not the 4.6″ neighbour's spike. No flag; single-band elongated top-k rows get a
+   visual check. Revisit with a per-observation spike-angle model.
+7. **MIRI confirmation** (D-014 limitation): measured 2026-11-07 (`results/miri_confirm/RESULT.md`, D-014 addendum):
+   61 / 163 single-band-only MIRI sources have a DJA NIRCam counterpart (chance 0.051; F770W 45 / 66, F1500W/F1800W
+   near chance). Per-band gate done 2026-11-07 (D-014 addendum 2): F770W and F1000W pass, F1500W/F1800W fail.
+   Wired 2026-11-07 (D-014 addendum 3, `configs/smacs_jwst3_miri_confirm.yaml`): gate 113 → 168, top-20 Jaccard
+   0.60, 5 new F770W singles (4 look like fragments on bright neighbours' light). Deblend-fragment check done
+   2026-11-07 (D-014 addendum 4): frozen mechanism not supported, only `_240` is bright-adjacent; 4 / 5 sit at the
+   CI flat-profile ceiling (post hoc). Vetted 2026-11-07 (`docs/candidates/smacs_miri_f770w_top20_singles.md`): none
+   unexplained; `_239` BCG, `_240` cluster member, `_118` lensed image 3.1, `_221` z 1.16 galaxy, `_176` z_phot 0.34;
+   4 / 5 are "single band" only because other-band centroids lie 0.18–0.66″ away (0.1″ merge radius). Size-scaled
+   radius done 2026-11-07 (D-014 addendum 5): α 0.25 passes the chance rule but merges 1 / 4 of those; not the MIRI
+   default. Segment overlap done 2026-11-07 (D-014 addendum 6): all 4 merge, but chance fractions 0.22–0.40 at every
+   f, none adopted; association line closed, 0.1″ stays, "single band" MIRI rows need a footprint check in vetting.
 8. **Control comparability, what remains** (D-022): pipeline-catalog features are jwst 3.0.0 in CEERS and,
    since 2026-11-06, in SMACS (`results/smacs_jwst3/RESULT.md`). CEERS has no stellar locus (too few stars). ~~DJA colours vs CEERS DR1.0~~
    done 2026-11-06 (`results/ceers_dr1_colours/RESULT.md`, D-022 addendum: two LW colours offset −0.05 to −0.07 mag, a
    PSF term; ranking unaffected). ~~Science vs control feature distributions~~ done 2026-11-06
    (`results/science_control_features/RESULT.md`, D-022 addendum 2: differ strongly, carried by SMACS z_phot cluster
-   members; background galaxies match at D ≤ 0.12 in most bins). Next: any science-vs-control top-k comparison uses
-   SMACS z_phot ≥ 0.8 in `ref_mag` bins; re-run CEERS with the star split (default chain now falls through to the Gaia `field` backend) (CDS XMatch unreachable from cloud, not a table-name
-   problem; D-006 addendum 2026-11-06).
+   members; background galaxies match at D ≤ 0.12 in most bins). ~~CEERS star split~~ done 2026-11-07
+   (`results/ceers_star_split/RESULT.md`, D-022 addendum 3: 6 bright stars split, no verdict change, background match
+   moves ≤ 0.010). Rule: science-vs-control top-k comparisons use SMACS z_phot ≥ 0.8 in `ref_mag` bins 24–28.
 9. Diffraction-spike mask for multi-band spike detections, only if they appear (D-014 "Revisit if").
 
 ## Next (M2)
 - Matched-aperture colours for other samples (D-013 is done for SMACS NIRCam):
   - CEERS: done (D-022); validated against CEERS DR1.0 2026-11-06 (D-022 addendum).
-  - MIRI: evaluate fixed-aperture colours.
-- DJA photo-z as a ranking feature or stratifier (it is used for vetting since cycle 7).
+  - ~~MIRI: evaluate fixed-aperture colours~~ done 2026-11-07 for SMACS, not adopted
+    (`results/miri_dja_colours/RESULT.md`, D-013 addendum: no F770W−F1000W size bias, ρ +0.067; post hoc
+    F1000W−F1500W ρ −0.34 is not removed by a fixed aperture).
+- ~~DJA photo-z as a ranking stratifier~~ done 2026-11-07 for SMACS (`results/smacs_jwst3/zphot_stratify/RESULT.md`,
+  D-022 addendum 4: members 2 / 20 of the top 20, not adopted). Open (post hoc): eazy `z_phot = -1` rows are 4 / 20 of
+  the top 20 vs 156 / 2938 ranked; ~~test whether the no-fit flag marks uncatalogued stars or compact non-galaxies~~
+  done 2026-11-07 (`results/smacs_jwst3/zphot_nofit/RESULT.md`, D-022 addendum 5: compact; coverage criterion not met).
+- ~~SMACS point-source screen (DJA `flux_radius` vs stellar locus)~~ done 2026-11-07, not validated
+  (`results/smacs_jwst3/point_source/RESULT.md`, D-022 addendum 6: V1 star recovery 0.733 / 0.906 < 0.90; V2 0 / 19
+  ICLv2 images removed). ~~Re-frozen v2 (locus 20–24 mag, spatial held-out)~~ done 2026-11-07, not validated
+  (`results/smacs_jwst3/point_source_v2/RESULT.md`, D-022 addendum 7: V1a 0.691 / 0.935, V1b 0.961 / 0.76; only 5
+  stars at 24–27 mag); constant-width locus closed for SMACS (a magnitude-dependent locus or a saturation
+  flag stays open, D-022 addendum 7). `f200w_1816`, `f200w_384` stay for vetting by another route
+  (MIRI or colour).
 - ~~Re-fetch program 2736 after MAST reprocesses it~~ done 2026-11-06 (jwst 3.0.0, `results/smacs_jwst3/RESULT.md`).
   Galaxy-stratum re-run with Gaia-only star separation done 2026-11-06 (`results/smacs_jwst3/galaxy_stratum/RESULT.md`:
   records stay in the top 31). ~~SIMBAD star rule and lens flags~~ done 2026-11-06 via the CfA mirror
@@ -693,16 +725,32 @@ Independent program; takes no resources from MOA-II, S1, E1/D1 or data validatio
   `_run_tap`; CHANGELOG).
 - ~~Reproducibility hazard: `rank.feature_names` followed the ECSV-sorted `feature_spec` keys~~ fixed 2026-11-06
   (names follow column order; CHANGELOG).
-- Image embeddings (Zoobot via `timm`, DINOv2) on cutouts, evaluated against the baseline with
-  injection-recovery. Keep the evaluation fields out of any training data.
+- ~~Image embeddings (Zoobot via `timm`, DINOv2) on cutouts, evaluated against the baseline with
+  injection-recovery~~ pilot done 2026-11-07 on SMACS F200W, not adopted (`results/m2_embeddings/RESULT.md`, D-010
+  addendum: Zoobot beats the pixel baseline at f = 0.3 only, DINOv2 ties; all recall@50 ≤ 0.20). Reopen with a
+  JWST-trained encoder or labelled JWST lenses (fine-tuning, M3).
 - ~~Crossmatch and classify: propagate Gaia positions to the JWST epoch (D-012)~~ checked 2026-11-06 on SMACS
   (`results/gaia_pm_epoch/RESULT.md`): one star shifts > 0.3″ and keeps its label via astrometry; none
   > 0.5″; not built. Revisit for low-latitude fields or epochs > 10 yr after J2016. Identify lenses by name or literature, not only by otype.
-- Cutouts: north-up panels and an option for shared brightness scaling across panels.
+- ~~Cutouts: north-up panels and an option for shared brightness scaling across panels~~ done 2026-11-07 in `viz`
+  (`results/viz_north_up/RESULT.md`, D-005 addendum); pipeline configs do not expose them yet (defaults unchanged).
+- Two-epoch inputs: inventory refresh 2026-11-08 found 0 / 34 fields with a new or newly public NIRCam epoch
+  (`results/transients/epoch_inventory_refresh/RESULT.md`, D-027 addendum 2026-11-08). Re-run both inventories and
+  `scripts/epoch_inventory_diff.py` after 2026-12-29 (Abell 370 9371 o001; then 7345 o101–o104, MACS J0138 8799 o003).
 - Second epochs and medium bands: check the galaxy top k against VENUS (6882) and other later programs
   with `scripts/epoch_compare.py` (D-017). Moving sources are stars; variable ones are AGN or transients.
-- NIRCam F444W grism spectra of program 4043 (SOURCES) for top-k sources they cover: redshifts and lines. Needs
-  a reuse check (grizli or the jwst WFSS pipeline products).
+  `f200w_1816` / `f200w_384` done 2026-11-07, undetermined (`results/smacs_jwst3/epochs_1816_384/RESULT.md`,
+  D-017 addendum: no F444W catalog pair; F150W residuals within faint-peer scatter). Open: image-level F444W
+  centroids with a peer-calibrated tie: done 2026-11-07 (`results/smacs_jwst3/epochs_1816_384_img/RESULT.md`,
+  D-017 addendum 2): `1816` no motion detected (≲ 4.7–6.5 mas/yr), `384` undetermined (post hoc: both bands
+  ~23 mas the same way). Third epoch 12774 (2026-07-06) done 2026-11-07 (`results/smacs_jwst3/epoch3_384/RESULT.md`,
+  D-017 addendum 3): frozen rule undetermined (F444W 0.9 mas under the peer p95); post hoc the 2026 position
+  is reproduced (6882 → 12774 ≤ 3.5 mas), so a 6882 systematic is disfavoured; motion vs a 2736 systematic open.
+  No 2736-independent early epoch in MAST. Astrometric route closed; `384` needs spectroscopy.
+  `f356w_1243` done 2026-11-08 (`results/smacs_jwst3/epochs_1243/RESULT.md`, D-017 addendum 4): F444W
+  `constant` (Δm −0.0329, fade bound 0.056 mag) and `no motion detected` (≤ 5.10 mas/yr); 2022 transient disfavoured.
+- ~~NIRCam F444W grism spectra of program 4043~~ done 2026-11-07 (`results/grism_4043/RESULT.md`, D-110): only
+  `f200w_2915` is covered; pipeline c1d not adopted (levels 23–26× the imaging flux; 2915 line gate failed).
 
 ## Owner setup (needs-human)
 - Run `claude.exe` interactively in the repo once and accept workspace trust.
@@ -716,9 +764,17 @@ Independent program; takes no resources from MOA-II, S1, E1/D1 or data validatio
 ## Later
 - Reuse `classify`'s full-catalog SIMBAD/Gaia matches for the top-k cross-match (re-query only NED).
 - M3: published SMACS 0723 lens models (Mahler+2022, RELICS, Caminha+2022); AnomalyMatch for lens finding.
-  Evaluate model shear and magnification at candidate positions (open question in
-  `docs/candidates/jw02736-o001_t001_nircam_f200w_1096.md`).
+  ~~Evaluate model shear and magnification at candidate positions (open question in
+  `docs/candidates/jw02736-o001_t001_nircam_f200w_1096.md`)~~ done 2026-11-07 for 1096
+  (`results/smacs_1096_shear/RESULT.md`, D-024 addendum 7: g 0.132, μ 1.515, orientation consistent).
+- Lensed-SN image order in public pre-JWST maps: SN Ares (MACS0308) and SN Helios (RXC J0018, 2026-11-08,
+  `results/lens_consistency/rxc0018_helios/RESULT.md`: `agrees`, amplitude-conditional) done. SN Athena (MACS0417
+  h002) image order and window were done in #309 / #323; HST 18470 visit 5 (2026-10-28) checked 2026-11-08 and visit 6
+  (2026-11-24) checked 2026-11-24: both `not seen` (`results/transients/athena_hst18470_v6/RESULT.md`). Open: re-run `scripts/athena_hst18470.py` at each new public
+  HST 18470 visit and the JWST 12781 epochs (2027-01/02).
 - A weekly scheduled link check of the state files (`scripts/check_links.py`).
 - Switch Dependabot from pip to uv once a `uv.lock` exists. Keep the version in `pyproject.toml`,
   `__init__.py` and `CITATION.cff` in sync on release.
-- NIRISS imaging of program 2736 (F115W, F200W).
+- ~~NIRISS imaging of program 2736 (F115W, F200W)~~ coverage checked 2026-11-07
+  (`results/smacs_niriss_miri_coverage/RESULT.md`): 5 / 11 open records inside (not `384`, `1816`; no second 2022
+  instrument covers `384`); NED z of `1096` and `2925` are Noirot+2023 single-feature grism redshifts.

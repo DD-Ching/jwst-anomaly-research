@@ -183,6 +183,10 @@ All links checked 2026-10-07. Exact catalog identifiers are as queried by `cross
 - **Gaia DR3**. Gaia Collaboration, Vallenari et al. 2023, doi:10.1051/0004-6361/202243940.
   Positions at epoch J2016.0.
   - VizieR `I/355/gaiadr3`: https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=I/355
+  - **VizieR CfA mirror** (all astroquery `Vizier` callers fall back to it when CDS fails, D-006 addendum
+    2026-11-21): https://vizier.cfa.harvard.edu/ (VizieR 7.6.1), accessed 2026-11-21.
+  - **VizieR IDIA mirror** (third choice, D-006 addendum 2026-11-23): https://vizier.idia.ac.za/, accessed
+    2026-11-23. Mirror list and the CDS incident notice (updated 2026-11-18): https://cds.unistra.fr/, accessed 2026-11-23.
   - ESA archive `gaiadr3.gaia_source`: https://gea.esac.esa.int/archive/ ; TAP endpoint
     https://gea.esac.esa.int/tap-server/tap ; data model:
     https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html
@@ -274,6 +278,7 @@ release) on that date. Verdicts and context are in [docs/landscape.md](docs/land
 - AstroPT v2.0.9: https://github.com/Smith42/astroPT ; weights (CC-BY-SA-4.0): https://huggingface.co/Smith42/astroPT_v2.0
 - AION-1 v0.0.2: https://github.com/PolymathicAI/AION
 - timm v1.0.30: https://github.com/huggingface/pytorch-image-models
+  - Used 2026-11-07 (M2 embedding pilot): timm 1.0.31, torch 2.15.0+cpu; weights `hf_hub:mwalmsley/zoobot-encoder-convnext_nano` and timm `vit_small_patch14_dinov2.lvd142m` (Hugging Face Hub, accessed 2026-11-07).
 - PyOD v3.6.6: https://github.com/yzhao062/pyod
 - coniferest v0.2.1: https://github.com/snad-space/coniferest
 - Astronomaly v2.0: https://github.com/MichelleLochner/astronomaly
@@ -334,7 +339,9 @@ release) on that date. Verdicts and context are in [docs/landscape.md](docs/land
   1Xbfkl2ZxIm-XnGj1ResBSKWCDjkgULqc) sha256 93cfa19494b077a60541a34fc17db6125c5667f3a17a9dcd2c10d2915828c397. The
   mosaic is not pinned.
 - Mahler+2022 SMACS 0723 lens model, release v2 (2022-12-27): https://github.com/guillaumemahler/SMACS0723-mahler2022
-- Noirot+2023 SMACS 0723 redshifts: https://niriss.github.io/smacs0723
+- Noirot+2023 SMACS 0723 redshifts: https://niriss.github.io/smacs0723 (paper arXiv:2212.07366v2).
+  `smacs0723/redshift_catalog.txt` (190 rows, 34,283 B, sha256 `c1218230…`, accessed 2026-11-07) is pinned in
+  `scripts/smacs_niriss_miri_coverage.py`; Q_FLAG 1 = multiple features, 2 = single feature (Table B1).
 - Caminha+2022 SMACS 0723 model and MUSE redshifts, CDS catalogue J/A+A/666/L9: https://cdsarc.cds.unistra.fr/viz-bin/cat/J/A+A/666/L9.
   `muse.dat` (table A1, 78 rows, 4,914 B, sha256 `81868f29…`, accessed 2026-10-14) is pinned in
   `scripts/offplane_potentials.py` `MUSE` for `smacs0723-iclv2`; the model files were not read.
@@ -349,6 +356,15 @@ release) on that date. Verdicts and context are in [docs/landscape.md](docs/land
 - RELICS GLAFIC v2 maps of MACS J0553.4−3342 and RXC J2211.7−0349 (Oguri; best fit, D_LS/D_S = 1):
   https://archive.stsci.edu/hlsps/relics/macs0553m33/models/glafic/v2/ and `.../rxc2211m03/models/glafic/v2/`
   (accessed 2026-10-25; sha256 in `lensmodel.MACS0553_RELICS_GLAFIC`, `lensmodel.RXC2211_RELICS_GLAFIC`).
+- RELICS WHL0137−08 Zitrin LTM-Gauss v1 and WSLAP v1 maps, and RXC J0600−20 Lenstool v1 `range/` realisations
+  (`lenstool-map000`…`map099`; arcsec deflections, D_LS/D_S = 1 per readme v3): https://archive.stsci.edu/hlsps/relics/whl0137m08/models/
+  and `.../rxc0600m20/models/lenstool/range/` (accessed 2026-11-08; sha256 in `results/arcs/anti-shear-error/summary.json`).
+- RELICS MACS J0308+26 Zitrin LTM-Gauss v1 `range/` realisations (`zitrin-ltm-gauss-map000`…`map099`, pixel-unit deflections, 0.06″ px)
+  and best fit: https://archive.stsci.edu/hlsps/relics/macs0308p26/models/zitrin-ltm-gauss/ (accessed 2026-11-08; read by byte ranges; strip
+  sha256 in `results/arcs/anti-shear-error-2157/summary.json`).
+- RELICS RXC J0600−20 GLAFIC v3 `range/` realisations (`glafic-map000`…`map098`, 99 maps, pixel-unit deflections, 0.4″ px) and the v3
+  best fit (incl. κ): https://archive.stsci.edu/hlsps/relics/rxc0600m20/models/glafic/v3/ (DOI 10.17909/T9SP45; accessed 2026-11-08; sha256 in
+  `results/arcs/anti-shear-error-581-glafic/summary.json` and `posthoc_kappa.json`). Lenstool v1 best-fit κ sha256 in `posthoc_kappa.json`.
 - RELICS MACS J0417 lens models (`glafic/v3` incl. `range/` realisations, `lenstool/v2`; maps scaled to D_LS/D_S = 1;
   readme `hlsp_relics_hst_multi_lens-models_multi_v3_readme.pdf`): https://archive.stsci.edu/hlsps/relics/macs0417m11/models/
   (accessed 2026-10-17; used by `results/transients/batch_venus2/followup/macs0417_h002`).
@@ -525,6 +541,10 @@ release) on that date. Verdicts and context are in [docs/landscape.md](docs/land
   - `jw06882-o057_t057_nircam_clear-f300m_cat.ecsv` `f560d0f3ac43b014e7e34d47c94ba96f393e8cd8507ac1447574a9f91100fb0c`
   - `jw06882-o057_t057_nircam_clear-f410m_cat.ecsv` `876f469e51a51ae34d324a31d6b8ad1b695364a804685c1e420f2acff8782deb`
   - `jw06882-o057_t057_nircam_clear-f444w_cat.ecsv` `e431813bdaf255fbdc0cb4003e96051f7c8babfddc8223199c27582ad43efca6`
+- **JWST program 12774**, "Taking aim at Precision Cosmology with SN Atalanta", PI Agrawal (MAST metadata,
+  2026-11-07). Observation `o002_t032` (target `SMACS0723-GLSN-1`, NIRCam F115W/F150W/F300M/F444W) covers SMACS
+  `f200w_384` on 2026-07-06; public 2026-07-07, level 3, `s3://stpubdata/jwst/public/jw12774/L3/t/o002/`.
+  - `jw12774-o002_t032_nircam_clear-f150w_cat.ecsv` `39678e0962c11becb411d30d82e689568f94fc0d9adbb2e15ee29d3217e8c8e9`
 - **Little-red-dot colour criteria:** Kokorev et al., "A Census of Photometrically Selected Little Red Dots at
   4 < z < 9 in JWST Blank Fields", arXiv:2401.09981 (§3.1: `red1`/`red2` colour cuts, F444W compactness
   f(0.4″)/f(0.2″) < 1.7, F444W > 14σ and < 27.7 mag, brown-dwarf removal F115W−F200W > −0.5, z16 > 4). Read
@@ -561,6 +581,10 @@ All of these were rejected for D-018; they are listed so later sessions do not s
 - **JWST program 4043**, "Unveiling the build-up of large scale structure in the early Universe", PI Witten (MAST
   metadata). It has NIRCam F444W grism spectra (`jw04043-o001_t001_nircam_f444w-grismr` and `-grismc`, public,
   level 3, t_min 2024-05-11) and F090W/F115W/F444W imaging over part of SMACS 0723, including `2915`.
+  Pipeline WFSS products (accessed 2026-11-07, `CAL_VER` 3.0.0, last modified 2026-10-21):
+  `s3://stpubdata/jwst/public/jw04043/L3/t/o001/jw04043-o001_t001_nircam_f444w-grism{r,c}_c1d.fits` (19,434,240 /
+  25,891,200 bytes; 212 / 221 sources), `_x1d.fits` (358,868,160 / 362,848,320 bytes, not read), and
+  `jw04043-o001_t001_nircam_clear-f444w_cat.ecsv` (3449 rows); footprints from MAST CAOM TAP `ivoa.obscore`.
 
 ## Control-field matched photometry (cycle 16, checked 2026-10-07 UTC)
 
@@ -591,6 +615,8 @@ All of these were rejected for D-018; they are listed so later sessions do not s
       MCMC chain `bayes.dat` 70,069,007 B, sha256 `bf6ae670…` (accessed 2026-10-08; D-045).
       Accessed 2026-10-08: `best.par` sha256 `7245368f96ad9c7159eb9c8d0045030eda0804554312ee86d84f2e052025b9fb`,
       `obs_arcs.cat` sha256 `d02c231f4ee8c81f47335a99182a9f64a4c553e14818b1c9bd07314c2f4f5e1c`.
+      Table 2 (149 multiple images; system 46 named `JD1A`–`C`), VizieR J/ApJ/952/84/table2 via the mirror
+      https://vizier.cfa.harvard.edu (asu-tsv `-out.all`), sha256 `e79aa3c7fc336ec7156e6cd5a4049a6ed28d8ffc1840c53cbc04757f95295f10`, accessed 2026-11-08.
 - **El Gordo.**
   - Data: MAST 1176 `jw01176-o241_t012` (jwst 3.0.0, reprocessed 2026-10-01).
   - Diego et al. 2023, A&A 672, A3, arXiv:2210.06514 (JWST PEARLS El Gordo lens model): Table `tab_arcs`
@@ -772,6 +798,10 @@ All of these were rejected for D-018; they are listed so later sessions do not s
   - DJA NIRSpec emission-line table v4.6 (accessed 2026-10-21, streamed): same path with `_v4.6`, 171,878,708 B,
     Last-Modified 2026-09-15, sha256 `ee64bb460f417d3fcf96fc53818c06ca0e27d784833063ae8eb48feb18c6ddf3`, 99,478 rows.
     v4.5 (2026-02-23, 151,445,355 B) exists, not read.
+    Re-streamed 2026-11-08 (Last-Modified unchanged; 99,478 rows); v4.7 / v4.8 / v5.0 / v5.1 not found by name (403).
+  - MAST CAOM NIRSpec/MSA metadata for Abell 2744 programmes 2561, 6793 (planned), 8204 (released 2026-11-05) and
+    9645 (planned), accessed 2026-11-08 via `astroquery.mast.Observations.query_criteria` (Abell 2744 700.1 coverage;
+    `results/lens_consistency/a2744_s700_nirspec/`).
   - CATS v4.1 `arcs.txt` (already pinned in `lensmodel.MODELS["macs1149-cats"]`).
 ### MACS0416 field run (accessed 2026-10-08; D-038)
 
@@ -2042,3 +2072,15 @@ Inputs are pinned by sha256 in `data/manifests/e1_events.ecsv` (4.7 MB in total;
   https://stpubdata.s3.us-east-1.amazonaws.com/tess/public/tid/ (MAST `Download/file` redirects there). 184 files;
   obs_id, sha256 and size in `files.json`; columns TIME, PDCSAP_FLUX, QUALITY; TIMEDEL from the header.
 - MAST CAOM TAP (`dbo.ObsPointing`): the 120 s records of the #561 TIC sample (`sample.json`).
+
+## RXC J0018 SN Helios image order (accessed 2026-11-08; `results/lens_consistency/rxc0018_helios/`)
+- Fujimoto et al. 2026, "SN Helios: A Multiply Imaged Type II Supernova Opening Time-Delay Cosmography beyond redshift
+  of 3", arXiv:2609.30440v2 (HTML read for the SN position, z, Table 5 next-image predictions; not refereed).
+- RELICS RXC J0018 Lenstool v1 maps: already listed (HLSP DOI 10.17909/T9SP45; sha256 in
+  `lensmodel.RXC0018_RELICS_LENSTOOL`).
+
+## MACS J0308 SN Ares image order (accessed 2026-11-08; `results/lens_consistency/macs0308_ares/`)
+- Larison et al. 2026, "SN Ares: A Strongly Lensed Type IIb Supernova at z=1.276 with a Predicted 70-Year Time Delay",
+  arXiv:2610.33161v1 (HTML read for the SN position, z_spec, model delays and magnifications; not refereed).
+- RELICS MACS0308 GLAFIC v2 and Zitrin LTM-Gauss v1 maps: already listed (HLSP DOI 10.17909/T9SP45; sha256 in
+  `lensmodel.MACS0308_RELICS_*`).

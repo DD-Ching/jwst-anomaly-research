@@ -988,3 +988,240 @@ def test_gated_systems_none_for_usable_list_and_error_without_table():
         lc.gated_systems("macs0416-canucs", Path("unused.ecsv"), 0.5)
     with pytest.raises(SystemExit):
         lc.gated_systems("abell370-canucs", None, 0.5)
+
+
+def test_model_copies_positional_and_detection():
+    """D-041 copy rule: nearest unpredicted image of the same system within factor x rms."""
+    d0 = 37.0
+    images = Table(
+        {
+            "image_id": ["1.1", "1.2", "2.1"],
+            "system": ["1", "1", "2"],
+            "ra": [100.0, 100.0, 100.0],
+            "dec": [d0, d0 + 4.0 / 3600, d0],
+        }
+    )
+    table = Table(
+        {
+            "system": ["1", "1", "1", "2", "3"],
+            "ra": [100.0, 100.0, 100.0, 100.0, 100.0],
+            "dec": [d0 + 1.0 / 3600, d0 + 1.0 / 3600, d0 + 9.0 / 3600, d0, d0],
+            "forced_class": ["absent", "recovered", "confused", "confused", "absent"],
+        }
+    )
+    got = lc.model_copies(table, images, ["1.1", "1.2"], rms_arcsec=2.0)
+    # row 0: 1.0" from 1.1 (nearest) -> copy; row 1 not a copy class; row 2: 5" from 1.2 > 3.5";
+    # row 3: system 2 has no unpredicted image; row 4: system without images
+    assert got == ["1.1", "", "", "", ""]
+    assert lc.model_copies(table, images, ["1.1", "1.2"], 2.0, detected={"1.2"})[0] == "1.2"
+    assert lc.model_copies(table, images, ["1.1", "1.2"], 2.0, detected=set())[0] == ""
+
+
+def test_model_copies_unique_one_to_one_and_parity():
+    """D-042 second copy rule: one-to-one pairing within factor x rms, same parity."""
+    d0 = -24.0
+    a = 1.0 / 3600
+    images = Table(
+        {
+            "image_id": ["1.2", "2.2", "2.3", "3.2", "4.2", "5.2"],
+            "system": ["1", "2", "2", "3", "4", "5"],
+            "ra": [64.0] * 6,
+            "dec": [d0, d0 + 100 * a, d0 + 103 * a, d0 + 200 * a, d0 + 300 * a, d0 + 400 * a],
+        }
+    )
+    table = Table(
+        {
+            "system": ["1", "2", "3", "3", "4", "5", "1"],
+            "ra": [64.0] * 7,
+            "dec": [
+                d0 + 3 * a,  # 3" from 1.2 -> copy
+                d0 + 101.5 * a,  # two partners (2.2, 2.3) -> no label
+                d0 + 199 * a,  # 3.2 shared by two rows -> no label
+                d0 + 201 * a,
+                d0 + 302 * a,  # opposite parity -> no label
+                d0 + 410 * a,  # 10" > 6.5 x 1" -> no label
+                d0 + 1 * a,  # not a copy class
+            ],
+            "magnification": [5.0, 3.0, 2.0, 2.0, -4.0, 3.0, 5.0],
+            "forced_class": [
+                "confused",
+                "absent",
+                "confused",
+                "confused",
+                "confused",
+                "absent",
+                "recovered",
+            ],
+        }
+    )
+    mu = {"1.2": 2.0, "2.2": 1.0, "2.3": 1.0, "3.2": 1.0, "4.2": 3.0, "5.2": 1.0}
+    unpred = ["1.2", "2.2", "2.3", "3.2", "4.2", "5.2"]
+    got = lc.model_copies_unique(table, images, unpred, 1.0, mu)
+    assert got == ["1.2", "", "", "", "", "", ""]
+    # without the shared-partner row, 3.2's remaining row becomes a copy
+    assert lc.model_copies_unique(table[[0, 2]], images, unpred, 1.0, mu) == ["1.2", "3.2"]
+    # missing parity information -> no label
+    assert lc.model_copies_unique(table[:1], images, unpred, 1.0, {}) == [""]
+
+
+def test_repeated_pair_topology_within_radius_of_every_pair_image():
+    """D-037 repeated-pair rule: a flag row within 8" of every shared-match image of its system."""
+    d0 = -24.0
+    a = 1.0 / 3600
+    images = Table(
+        {
+            "image_id": ["1.1", "1.2", "1.3", "2.1", "2.2"],
+            "system": ["1", "1", "1", "2", "2"],
+            "ra": [64.0] * 5,
+            "dec": [d0, d0 + 1 * a, d0 + 50 * a, d0 + 100 * a, d0 + 101 * a],
+        }
+    )
+    table = Table(
+        {
+            "system": ["1", "1", "1", "2", "3"],
+            "ra": [64.0] * 5,
+            "dec": [d0 + 7.5 * a, d0 + 8.5 * a, d0 + 3 * a, d0 + 104 * a, d0],
+            "forced_class": ["absent", "confused", "recovered", "confused", "absent"],
+        }
+    )
+    shared = ["1.1", "1.2", "1.3", "2.1"]  # 1.3 shares another predicted image, 50" away
+    got = lc.repeated_pair_topology(table, images, shared)
+    # 7.5" / 6.5" from 1.1 / 1.2 -> pair (1.3 far does not block); 8.5" from 1.1 -> one image
+    # only; recovered not a flag class; system 2 has a single shared id
+    assert got == ["1.1/1.2", "", "", "", ""]
+    assert lc.repeated_pair_topology(table, images, shared, classes=("recovered",))[2] == "1.1/1.2"
+
+
+def test_mu_model_dependent_factor_two():
+    assert lc.mu_model_dependent(7.52, 3.63, 0.44) is True  # ratio 2.07
+    assert lc.mu_model_dependent(15.82, 30.18, 0.9) is False  # ratio 1.91
+    assert lc.mu_model_dependent(-4.0, 1.9, 1.0) is True  # |mu| compared
+    assert lc.mu_model_dependent(7.52, 3.63, 3.5) is None  # second image beyond 3"
+    assert lc.mu_model_dependent(5.0, None, None) is None
+    assert lc.mu_model_dependent(5.0, float("nan"), 0.5) is None
+    assert lc.mu_model_dependent(5.0, 0.0, 0.5) is None
+    assert lc.mu_ratio(0.0, 2.0) is None and lc.mu_ratio(-2.0, 4.0) == 2.0
+
+
+def test_d037_gate_r_labels():
+    spec = importlib.util.spec_from_file_location(
+        "d037_rules_gate", Path(__file__).parents[1] / "scripts" / "d037_rules_gate.py"
+    )
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    ok = [
+        {"system": "16", "forced_class": "absent", "labels": ["model_topology"]},
+        {"system": "2", "forced_class": "confused", "labels": ["model_topology"]},
+        {"system": "1192", "forced_class": "confused", "labels": ["mu_model_dependent"]},
+    ]
+    assert g.gate(ok)["passes"]
+    both = [dict(ok[0], labels=["model_topology", "mu_model_dependent"])] + ok[1:]
+    assert not g.gate(both)["passes"]
+    extra = ok + [{"system": "5", "forced_class": "absent", "labels": ["model_topology"]}]
+    assert g.gate(extra)["rule_only_rows"] == ["5:absent"]
+    assert g.labels("", None) == [] and g.labels("a/b", True) == [
+        "model_topology",
+        "mu_model_dependent",
+    ]
+    rows = [{"system": "1", "radec": [64.0, -24.0], "sharon": {"nearest_extra_mu": 2.0}}]
+    assert g.second_model(rows, "1", 64.0 + 0.01 / 3600, -24.0) == {"nearest_extra_mu": 2.0}
+    assert g.second_model(rows, "1", 64.0, -24.0 + 0.1 / 3600) == {}
+
+
+def test_d037_gate_a_second_field(tmp_path):
+    spec = importlib.util.spec_from_file_location(
+        "d037_rules_a2744", Path(__file__).parents[1] / "scripts" / "d037_rules_a2744.py"
+    )
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    tsv = tmp_path / "t2.tsv"
+    tsv.write_text(
+        "#comment\nrecno\tID\tRAJ2000\tDEJ2000\n \t \tdeg\tdeg\n--\t--\t--\t--\n"
+        "1\t34.1a  \t003.593414\t-30.410812\n2\tJD1A\t003.5\t-30.4\n"
+    )
+    t = g.read_vizier_tsv(tsv)
+    assert list(t["image_id"]) == ["34.1a", "JD1A"] and list(t["system"]) == ["34.1", "JD1A"]
+    t = g.read_vizier_tsv(tsv, g.JD1_ALIAS)
+    assert list(t["image_id"]) == ["34.1a", "46.1b"] and t["system"][1] == "46.1"
+    rows = []
+    for (model, sys_id, cls), want in g.HAND_A.items():
+        n = 2 if sys_id == "700.1" else 1
+        rows += [{"model": model, "system": sys_id, "forced_class": cls, "labels": want}] * n
+    assert g.gate(rows)["passes"]
+    assert not g.gate(rows[1:])["passes"]  # a hand row missing
+    bad = [dict(rows[0], labels=[])] + rows[1:]
+    assert not g.gate(bad)["passes"]
+    extra = rows + [{"model": "uncover2", "system": "9", "forced_class": "confused", "labels": []}]
+    assert g.gate(extra)["passes"] and g.gate(extra)["unread_rows"] == ["uncover2:9:confused []"]
+
+
+def test_d037_columns_label_copy_class_rows_only(tmp_path):
+    d0 = -24.0
+    a = 1.0 / 3600
+    images = Table(
+        {
+            "image_id": ["1.1", "1.2", "1.3"],
+            "system": ["1", "1", "1"],
+            "ra": [64.0] * 3,
+            "dec": [d0, d0 + 1 * a, d0 + 30 * a],
+        }
+    )
+    ip = Table({"image_id": ["1.1", "1.2", "1.3"], "shared_match": [True, True, False]})
+    ip.write(tmp_path / "imageplane.ecsv", format="ascii.ecsv")
+    shared = lc.shared_match_ids(tmp_path / "imageplane.ecsv")
+    assert shared == ["1.1", "1.2"]
+    table = Table(
+        {
+            "system": ["1", "1", "1"],
+            "ra": [64.0] * 3,
+            "dec": [d0 + 3 * a, d0 + 3 * a, d0 + 20 * a],
+            "forced_class": ["absent", "recovered", "confused"],
+        }
+    )
+    lc.d037_columns(table, images, shared)
+    assert list(table["d037_label"]) == ["model_topology", "", ""]
+    assert list(table["d037_pair"]) == ["1.1/1.2", "", ""]
+    assert list(table["forced_class"]) == ["absent", "recovered", "confused"]  # unchanged
+    Table({"image_id": ["1.1"]}).write(tmp_path / "bad.ecsv", format="ascii.ecsv")
+    with pytest.raises(SystemExit):
+        lc.shared_match_ids(tmp_path / "bad.ecsv")
+
+
+def test_d037_label_check_compare():
+    spec = importlib.util.spec_from_file_location(
+        "d037_label_check", Path(__file__).parents[1] / "scripts" / "d037_label_check.py"
+    )
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    table = Table(
+        {
+            "system": ["2", "5", "7"],
+            "forced_class": ["confused", "absent", "recovered"],
+            "image_class": ["missing", "observed", "missing"],
+            "d037_label": ["model_topology", "", ""],
+            "d037_pair": ["2.2/2.3", "", ""],
+        }
+    )
+    gate = [{"system": "2", "forced_class": "confused", "shared_pair": "2.2/2.3"}]
+    assert m.compare(table, gate)["passes"]
+    assert not m.compare(table, [dict(gate[0], shared_pair="")])["passes"]
+    table["image_class"][1] = "missing"  # an absent row the gate never read
+    assert m.compare(table, gate)["rows_not_in_gate"] == ["5:absent"]
+
+
+def test_rms_scaled_radii_threshold_scaling_and_cap():
+    assert lc.rms_scaled_radii(0.8) == (1.5, 1.0)
+    assert lc.rms_scaled_radii(1.0) == (1.5, 1.0)
+    assert lc.rms_scaled_radii(float("nan")) == (1.5, 1.0)
+    m, s = lc.rms_scaled_radii(1.6)
+    assert m == pytest.approx(2.4) and s == pytest.approx(1.6)
+    assert lc.rms_scaled_radii(5.0) == (3.0, 3.0)  # capped
+    assert lc.rms_scaled_radii(5.0, match=4.0) == (4.0, 3.0)  # never reduced
+
+
+def test_rms_outlier_driven():
+    assert lc.image_plane_rms([3.0, 4.0]) == pytest.approx(np.sqrt(12.5))
+    assert not lc.rms_outlier_driven([0.3, 0.4, 0.5])  # rms below threshold
+    assert lc.rms_outlier_driven([0.3, 0.4, 0.3, 0.2, 4.0])  # one image sets it
+    assert not lc.rms_outlier_driven([1.5, 1.4, 1.6, 1.3, np.nan])  # broad scatter
+    assert not lc.rms_outlier_driven([5.0])

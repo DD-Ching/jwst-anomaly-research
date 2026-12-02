@@ -906,15 +906,22 @@ def anti_probability(
     anti_deg: float = 60.0,
     n: int = 200_000,
     seed: int = 1,
+    eps_samples: np.ndarray | None = None,
 ) -> float:
     """P(observed axis >= ``anti_deg`` from the shear | observed 1 - b/a >= ``min_ellipticity``).
 
     Ordinary null for the ``anti`` class: Gaussian intrinsic complex ellipticity
     (a - b)/(a + b) with ``sigma_eps`` per component (ASSUMPTION; no PSF, flexion or blending),
     lensed by reduced shear ``g`` (Seitz & Schneider 1997; |g| > 1 inside the critical curve).
+    With ``eps_samples`` (|ε| values, e.g. an empirical prior) the moduli are resampled from it
+    with uniform phases instead, and ``sigma_eps`` is ignored.
     """
     rng = np.random.default_rng(seed)
-    es = rng.normal(0.0, sigma_eps, n) + 1j * rng.normal(0.0, sigma_eps, n)
+    if eps_samples is None:
+        es = rng.normal(0.0, sigma_eps, n) + 1j * rng.normal(0.0, sigma_eps, n)
+    else:
+        mod = rng.choice(np.asarray(eps_samples, float), n, replace=True)
+        es = mod * np.exp(1j * rng.uniform(0.0, 2 * np.pi, n))
     es = es[np.abs(es) < 0.95]
     g = float(g)
     eo = (es + g) / (1 + g * es) if abs(g) <= 1 else (1 + g * np.conj(es)) / (np.conj(es) + g)
@@ -1640,6 +1647,42 @@ def system_search_radius(table: Table, sys_id: str, base: float, has_unpredicted
     return max(base, min(widen, MAX_SEARCH_ARCSEC))
 
 
+RMS_SCALE_THRESHOLD = 1.0  # image-plane rms above which radii scale with it (ASSUMPTION)
+
+
+def image_plane_rms(dtheta) -> float:
+    """Root-mean-square of the finite image-plane offsets (arcsec); NaN when there are none."""
+    d = np.asarray(dtheta, dtype=float)
+    d = d[np.isfinite(d)]
+    return float(np.sqrt(np.mean(d**2))) if len(d) else float("nan")
+
+
+def rms_scaled_radii(
+    rms: float,
+    match: float = 1.5,
+    search: float = 1.0,
+    threshold: float = RMS_SCALE_THRESHOLD,
+    cap: float = MAX_SEARCH_ARCSEC,
+) -> tuple[float, float]:
+    """Match and search radii scaled by ``rms / threshold`` when the image-plane rms exceeds
+    ``threshold``, each capped at ``cap``; unchanged otherwise (or when the rms is not finite).
+    A radius already above ``cap`` is never reduced."""
+    if not (np.isfinite(rms) and rms > threshold):
+        return match, search
+    f = rms / threshold
+    return max(match, min(match * f, cap)), max(search, min(search * f, cap))
+
+
+def rms_outlier_driven(dtheta, threshold: float = RMS_SCALE_THRESHOLD) -> bool:
+    """True when the rms exceeds ``threshold`` but drops to <= ``threshold`` once the single
+    largest finite offset is removed (one image, not the model as a whole, sets the rms)."""
+    d = np.asarray(dtheta, dtype=float)
+    d = np.sort(d[np.isfinite(d)])
+    if len(d) < 2 or not image_plane_rms(d) > threshold:
+        return False
+    return image_plane_rms(d[:-1]) <= threshold
+
+
 FORCED_SKIP = ("observed", "demagnified", "outside")  # image classes forced_check does not test
 
 
@@ -1745,6 +1788,167 @@ def forced_check(
     }
 
 
+COPY_RMS_FACTOR = 1.75  # model copy: within this x the image-plane rms (D-041; ASSUMPTION)
+COPY_CLASSES = ("absent", "confused")  # forced classes the copy rule can explain
+
+
+def model_copies(
+    table: Table,
+    images: Table,
+    unpredicted: list[str],
+    rms_arcsec: float,
+    factor: float = COPY_RMS_FACTOR,
+    detected: set[str] | None = None,
+) -> list[str]:
+    """D-041 model-copy rule, per row of a forced-checked ``table``: the image id of the nearest
+    catalogued, unpredicted image of the row's own system within ``factor`` x ``rms_arcsec``
+    when the row's ``forced_class`` is in ``COPY_CLASSES``, else ``""``. Such a row is the model's
+    copy of that image, not a missing counter-image. ``detected`` (image ids with S/N >= 5) applies
+    D-041's detection condition; ``None`` applies the positional condition only."""
+    unpred = set(unpredicted) if detected is None else set(unpredicted) & set(detected)
+    keep = np.isin(np.asarray(images["image_id"]).astype(str), sorted(unpred))
+    cand = images[keep]
+    csys = np.asarray(cand["system"]).astype(str)
+    cc = SkyCoord(cand["ra"], cand["dec"], unit="deg") if len(cand) else None
+    limit = factor * rms_arcsec
+    out = []
+    for row in table:
+        sel = csys == str(row["system"])
+        if row["forced_class"] not in COPY_CLASSES or not sel.any():
+            out.append("")
+            continue
+        sep = SkyCoord(row["ra"], row["dec"], unit="deg").separation(cc[sel]).arcsec
+        j = int(np.argmin(sep))
+        out.append(str(cand["image_id"][sel][j]) if sep[j] <= limit else "")
+    return out
+
+
+COPY_UNIQUE_RMS_FACTOR = 6.5  # D-042 second copy rule: pair radius in x the rms (ASSUMPTION)
+
+
+def copy_partners(
+    table: Table, images: Table, unpredicted: list[str], limit_arcsec: float
+) -> dict[int, dict[str, float]]:
+    """Per ``table`` row index with ``forced_class`` in ``COPY_CLASSES``: the catalogued,
+    unpredicted images of the row's system within ``limit_arcsec``,
+    as ``{image_id: separation_arcsec}``."""
+    ids = np.asarray(images["image_id"]).astype(str)
+    cand = images[np.isin(ids, sorted(set(map(str, unpredicted))))]
+    cid = np.asarray(cand["image_id"]).astype(str)
+    csys = np.asarray(cand["system"]).astype(str)
+    out: dict[int, dict[str, float]] = {}
+    for i, r in enumerate(table):
+        if r["forced_class"] not in COPY_CLASSES:
+            continue
+        sel = csys == str(r["system"])
+        if not sel.any():
+            out[i] = {}
+            continue
+        sep = (
+            SkyCoord(r["ra"], r["dec"], unit="deg")
+            .separation(SkyCoord(cand["ra"][sel], cand["dec"][sel], unit="deg"))
+            .arcsec
+        )
+        out[i] = {str(x): float(d) for x, d in zip(cid[sel], sep, strict=True) if d <= limit_arcsec}
+    return out
+
+
+def model_copies_unique(
+    table: Table,
+    images: Table,
+    unpredicted: list[str],
+    rms_arcsec: float,
+    image_mu: dict[str, float],
+    factor: float = COPY_UNIQUE_RMS_FACTOR,
+) -> list[str]:
+    """D-042 second copy rule, per row of a forced-checked ``table``. Within a system, a row
+    (``forced_class`` in ``COPY_CLASSES``) and a catalogued, unpredicted image pair up when they
+    lie within ``factor`` x ``rms_arcsec``. The row is a copy of image I (returned id) when I is
+    its only partner, the row is I's only partner, and ``image_mu[I]`` (the model's signed
+    magnification at I) has the sign of the row's ``magnification``; otherwise ``""``."""
+    partners = {
+        i: list(p)
+        for i, p in copy_partners(table, images, unpredicted, factor * rms_arcsec).items()
+    }
+    n_rows = {}
+    for p in partners.values():
+        for img in p:
+            n_rows[img] = n_rows.get(img, 0) + 1
+    out = [""] * len(table)
+    for i, p in partners.items():
+        if len(p) != 1 or n_rows[p[0]] != 1:
+            continue
+        mu_row, mu_img = float(table[i]["magnification"]), image_mu.get(p[0], np.nan)
+        if np.isfinite(mu_img) and np.sign(mu_row) == np.sign(mu_img) != 0:
+            out[i] = p[0]
+    return out
+
+
+PAIR_RADIUS_ARCSEC = 8.0  # D-037 repeated pair: row within this of two shared images (ASSUMPTION)
+MU_MODEL_FACTOR = 2.0  # D-037 model-dependent mu: |mu| ratio between models above this (ASSUMPTION)
+MU_SECOND_RADIUS_ARCSEC = 3.0  # second model's image counts within this (D-041 loose radius)
+
+
+def repeated_pair_topology(
+    table: Table,
+    images: Table,
+    shared: list[str],
+    radius_arcsec: float = PAIR_RADIUS_ARCSEC,
+    classes: tuple[str, ...] = COPY_CLASSES,
+) -> list[str]:
+    """D-037 repeated-pair rule, per row of a forced-checked ``table``: when the row's
+    ``forced_class`` is in ``classes`` and at least two catalogued images of its own system that
+    share a predicted image (``shared``: ``validate``'s ``shared_match`` ids, which do not say
+    which predicted image) lie within ``radius_arcsec`` of the row, return those ids joined by
+    ``/`` (the row is ``model_topology``, untestable); otherwise ``""``."""
+    ids = np.asarray(images["image_id"]).astype(str)
+    cand = images[np.isin(ids, sorted(set(map(str, shared))))]
+    csys = np.asarray(cand["system"]).astype(str)
+    cid = np.asarray(cand["image_id"]).astype(str)
+    out = []
+    for r in table:
+        sel = csys == str(r["system"])
+        if r["forced_class"] not in classes or sel.sum() < 2:
+            out.append("")
+            continue
+        sep = (
+            SkyCoord(r["ra"], r["dec"], unit="deg")
+            .separation(SkyCoord(cand["ra"][sel], cand["dec"][sel], unit="deg"))
+            .arcsec
+        )
+        near = cid[sel][sep <= radius_arcsec]
+        out.append("/".join(sorted(near)) if len(near) >= 2 else "")
+    return out
+
+
+def mu_ratio(mu_first: float, mu_second: float | None) -> float | None:
+    """|mu| ratio (larger over smaller) of two models, or ``None`` when either value is missing,
+    non-finite or zero."""
+    if mu_second is None or mu_first is None:
+        return None
+    a, b = abs(float(mu_first)), abs(float(mu_second))
+    if not (np.isfinite(a) and np.isfinite(b)) or min(a, b) == 0:
+        return None
+    return max(a, b) / min(a, b)
+
+
+def mu_model_dependent(
+    mu_first: float,
+    mu_second: float | None,
+    sep_arcsec: float | None,
+    factor: float = MU_MODEL_FACTOR,
+    radius_arcsec: float = MU_SECOND_RADIUS_ARCSEC,
+) -> bool | None:
+    """D-037 model-dependent-mu rule for one ``absent`` / ``confused`` row: ``True`` when the
+    second model's image of the source (within ``radius_arcsec`` of the row) has |mu| differing
+    by more than ``factor`` x, ``False`` when within it, ``None`` when no such image or no usable
+    mu exists (rule not applicable)."""
+    if sep_arcsec is None or not np.isfinite(sep_arcsec) or sep_arcsec > radius_arcsec:
+        return None
+    ratio = mu_ratio(mu_first, mu_second)
+    return None if ratio is None else bool(ratio > factor)
+
+
 def image_stamper(uri: str, half_arcsec: float = 1.5):
     """``stamp(ra, dec)`` reading SCI/ERR sections of an ``_i2d`` (local path or S3 by byte range).
 
@@ -1847,12 +2051,33 @@ def halo_recovery(hstamp, ra: float, dec: float, flux: float, n_angles: int = 8)
     return float(np.median(fracs)) if fracs else float("nan")
 
 
+def shared_match_ids(imageplane: Path) -> list[str]:
+    """Image ids flagged ``shared_match`` in ``validate``'s ``imageplane*.ecsv``."""
+    ip = Table.read(imageplane, format="ascii.ecsv")
+    if "shared_match" not in ip.colnames:
+        raise SystemExit(f"error: {imageplane}: no shared_match column (not a validate imageplane)")
+    return [str(i) for i in ip["image_id"][np.asarray(ip["shared_match"], bool)]]
+
+
+def d037_columns(table: Table, images: Table, shared: list[str]) -> None:
+    """Add D-037's repeated-pair rule to a forced-checked ``table`` in place, as diagnostic
+    columns: ``d037_pair`` (the shared-match ids, ``/``-joined) and ``d037_label``
+    (``model_topology`` or ``""``). Only ``COPY_CLASSES`` rows are labelled; ``forced_class`` is
+    not changed (D-037 addendum b: diagnostic, not a class). The model-dependent-mu rule needs a
+    second model and stays in the gate scripts."""
+    pair = repeated_pair_topology(table, images, shared)
+    table["d037_pair"] = pair
+    table["d037_label"] = ["model_topology" if p else "" for p in pair]
+
+
 def cmd_images(args) -> dict:
     if not has_image_list(args.model):
         raise SystemExit(
             f"error: {args.model}: no usable multiple-image list (none published, or excluded by "
             "the image-plane rms gate of D-035)"
         )
+    if args.shared_imageplane and not args.forced_image:
+        raise SystemExit("error: --shared-imageplane labels forced rows; it needs --forced-image")
     check_planes(args.model, args.plane)
     model, files, par = load_model(args.model)
     model, planes = apply_planes(args.model, model, args.plane)
@@ -1896,6 +2121,13 @@ def cmd_images(args) -> dict:
         table.meta["forced"]["halo_filter_arcsec"] = args.halo_filter_arcsec
         table.meta["forced"]["image"] = args.forced_image
         table.meta["forced"]["frame_offset_arcsec"] = [dra, ddec]
+        if args.shared_imageplane:
+            d037_columns(table, images, shared_match_ids(args.shared_imageplane))
+            table.meta["forced"]["d037"] = {
+                "shared_imageplane": str(args.shared_imageplane),
+                "pair_radius_arcsec": PAIR_RADIUS_ARCSEC,
+                "classes": list(COPY_CLASSES),
+            }
     out = out_dir(args, planes)
     _write(table, out / "images_predicted.ecsv")
     classes = (
@@ -1955,6 +2187,11 @@ def cmd_images(args) -> dict:
                             round(float(r["best_dx"]), 1),
                             round(float(r["best_dy"]), 1),
                         ],
+                        **(
+                            {"d037_label": str(r["d037_label"]), "d037_pair": str(r["d037_pair"])}
+                            if "d037_label" in table.colnames
+                            else {}
+                        ),
                     }
                     for r in table
                     if r["forced_class"]
@@ -2518,6 +2755,11 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         default=None,
         help="subtract a median filter of this size from every forced stamp (BCG/ICL halos)",
+    )
+    i.add_argument(
+        "--shared-imageplane",
+        type=Path,
+        help="validate's imageplane.ecsv: add the D-037 repeated-pair d037_label diagnostic column",
     )
     f = sub.add_parser("fluxratios", help="image flux ratios against model magnification ratios")
     f.add_argument("--photometry", type=Path, help="DJA fix_phot FITS table")
