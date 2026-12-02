@@ -133,6 +133,7 @@ def test_fetch_batch_handles_zip_and_bare_csv(tmp_path, monkeypatch):
         z.writestr("EPOCH_PHOTOMETRY-Gaia DR3 111111111.csv", csv_text)
         z.writestr("EPOCH_PHOTOMETRY-Gaia DR3 222222222.csv", csv_text)
     replies = iter([buf.getvalue(), csv_text])
+    sent = []
 
     class _Resp(io.BytesIO):
         def __enter__(self):
@@ -141,7 +142,11 @@ def test_fetch_batch_handles_zip_and_bare_csv(tmp_path, monkeypatch):
         def __exit__(self, *exc):
             return False
 
-    monkeypatch.setattr(gm.urllib.request, "urlopen", lambda *a, **k: _Resp(next(replies)))
+    monkeypatch.setattr(
+        gm.urllib.request,
+        "urlopen",
+        lambda req, data=None, **k: sent.append(data) or _Resp(next(replies)),
+    )
     survey = gm.GaiaDR3Microlensing(cache=tmp_path)
     survey._fetch_batch(["111111111", "222222222"])
     survey._fetch_batch(["333333333"])
@@ -151,6 +156,8 @@ def test_fetch_batch_handles_zip_and_bare_csv(tmp_path, monkeypatch):
         "333333333.csv",
     ]
     assert len(survey.light_curve("333333333")) == 1
+    # bare ids resolve to DR4 since 2026-12-02, so every request names DR3
+    assert all(gm.urllib.parse.parse_qs(d.decode())["RELEASE"] == ["Gaia DR3"] for d in sent)
 
 
 def test_strict_skew_abbe_cut_applies_in_the_first_mission_year(monkeypatch):

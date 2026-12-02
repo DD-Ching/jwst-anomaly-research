@@ -2,6 +2,22 @@
 
 Newest first. Results, failed approaches and the handoff state; not a diary.
 
+## 2026-12-02: Gaia DataLink now defaults to DR4; DR3 epoch photometry requests pin `RELEASE=Gaia DR3` (#1318)
+- **Question:** with the Gaia archive back after the DR4 deployment (TAP answers again at 11:10Z, `gaiadr4` schema
+  listed), do the #1318 Gaia live tests pass?
+- **Result:** `test_live_gaia_field_backend` passes; `test_live_gaia_events_methods_and_one_light_curve` failed with
+  `KeyError: 'g_transit_time'`. The data server now resolves a bare `source_id` to **DR4** epoch photometry
+  (`g_obs_time, g_flux, ...`, solution_id 4545785689505005588); with `RELEASE=Gaia DR3` it returns the DR3 columns
+  (checked on 4042390512917208960). `gaia_mulens._fetch_batch` and the `w3_gaia.py manifest` URIs now name the
+  release (`DATALINK_RELEASE`); the unit test asserts it. Offline suite 2654 passed; the live re-run after the fix
+  hit TAP / DataLink HTTP 503 (archive flapping on release day), so the live check is still owed.
+- **X3 G2 (documents and TAP metadata only, no data read):** DR4 `epoch_astrometry` and `epoch_photometry` are
+  DataLink-only (not TAP tables); `epoch_photometry` lists 121,845,163,512 rows (7.2 TB). ESA's DR4 content page is
+  still dated 14 September 2026 and gives no per-transit AL precision, so X3 stays paused.
+- **Failed approach:** none. **Handoff:** re-run `pytest --run-network tests/test_w3_gaia.py` once the archive is
+  stable; then the full live suite for #1318 (CDS still down). Any X3/W3 DR3 light curve cached on 2026-12-02 without
+  the fix may hold DR4 columns: delete such cache files (header starts `solution_id,source_id,transit_id,g_n_obs`).
+
 ## 2026-11-24: SN Athena not seen in the new HST 18470 visit 6 (D-034 addendum)
 - **Question:** has the next SN Athena image appeared in HST 18470 visit 6 (`ifu906010`, F105W, 2026-11-24, public
   the same day)? Plan committed before measuring (`results/transients/athena_hst18470_v6/PLAN.md`).

@@ -490,6 +490,7 @@ def write_manifest() -> Path:
                 "DATA_STRUCTURE": "DATAMODEL_STANDARD",
                 "FORMAT": "CSV",
                 "VALID_DATA": "false",
+                "RELEASE": gm.DATALINK_RELEASE,
                 "ID": e,
             }
         )
@@ -505,7 +506,8 @@ def write_manifest() -> Path:
     tab.meta.update(
         provenance=schema.Provenance.OBSERVED.value,
         source=f"{gm.TAP_SYNC} ({gm.EVENTS_QUERY}; gaia_source positions) and {gm.DATALINK} "
-        f"EPOCH_PHOTOMETRY DATAMODEL_STANDARD CSV; {gm.REFERENCE}; method from {gm.PAPER_SRC} "
+        f"EPOCH_PHOTOMETRY DATAMODEL_STANDARD CSV RELEASE={gm.DATALINK_RELEASE}; {gm.REFERENCE}; "
+        f"method from {gm.PAPER_SRC} "
         f"(sha256 {gm.PAPER_SHA})",
         retrieved=time.strftime("%Y-%m-%d", time.gmtime()),
         pipeline_version=jwst_anomaly.__version__,
