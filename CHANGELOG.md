@@ -19,6 +19,9 @@ Newest first. Results, failed approaches and the handoff state; not a diary.
 - **Failed approach:** none. **Handoff:** re-run `pytest --run-network tests/test_w3_gaia.py` once the archive is
   stable; then the full live suite for #1318 (CDS still down). Any X3/W3 DR3 light curve cached on 2026-12-02 without
   the fix may hold DR4 columns: delete such cache files (header starts `solution_id,source_id,transit_id,g_n_obs`).
+- **16:10Z re-check:** still `1 failed, 8 passed` (`tests/test_w3_gaia.py`, HTTP 429 at the TAP events query). The
+  429 page says "User (anonymous) has reached the maximum number of jobs allowed per user in the queue (50)": an
+  archive-wide per-anonymous-user job cap on release day, not a request-rate bug in our code, so no retry logic added.
 
 ## 2026-11-24: SN Athena not seen in the new HST 18470 visit 6 (D-034 addendum)
 - **Question:** has the next SN Athena image appeared in HST 18470 visit 6 (`ifu906010`, F105W, 2026-11-24, public
