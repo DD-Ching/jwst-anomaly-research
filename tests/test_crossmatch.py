@@ -591,8 +591,33 @@ def test_ned_cone_empty_result_has_correct_dtypes(monkeypatch):
     opts = xm._Options(timeout_s=5.0, retries=0, backoff_s=0.0)
     empty = xm._fetch_ned_cone(coords, RADIUS, opts)
     assert len(empty) == 0
-    assert empty["Type"].dtype.kind == "U" and empty["DEC"].dtype.kind == "f"
+    assert empty["Phys Type"].dtype.kind == "U" and empty["Dec"].dtype.kind == "f"
     assert len(xm._normalize("ned", "cone", empty)) == 0
+
+
+def _ned_rows(schema: str) -> Table:
+    """Two NED object-search rows in the current (2026-12) or legacy column schema."""
+    if schema == "current":  # "Redshift" is now the count of redshift measurements
+        names = ("Object Name", "RA", "Dec", "Redshift (z)", "Phys Type", "Redshift")
+    else:  # legacy: "Redshift" was the value, "Redshift Points" the count
+        names = ("Object Name", "RA", "DEC", "Redshift", "Type", "Redshift Points")
+    return Table(
+        [["A", "B"], [10.0, 10.0001], [-30.0, -30.0001], [0.3795, np.nan], ["G", "G_Lens"], [5, 0]],
+        names=names,
+    )
+
+
+@pytest.mark.parametrize("schema", ["current", "legacy"])
+def test_ned_cone_reads_current_and_legacy_schema(monkeypatch, schema):
+    from astroquery.ipac.ned import Ned
+
+    monkeypatch.setattr(Ned, "query_region", lambda *a, **k: _ned_rows(schema))
+    coords = SkyCoord([10.0], [-30.0], unit="deg")
+    opts = xm._Options(timeout_s=5.0, retries=0, backoff_s=0.0)
+    objs = xm._normalize("ned", "cone", xm._fetch_ned_cone(coords, RADIUS, opts))
+    assert list(objs["match_type"]) == ["G", "G_Lens"]
+    assert objs["redshift"][0] == pytest.approx(0.3795)  # the value, never the count 5
+    assert np.isnan(objs["redshift"][1])
 
 
 def test_backend_names_are_case_insensitive(targets, replay):

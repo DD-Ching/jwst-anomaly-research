@@ -185,12 +185,12 @@ RAW_COLUMNS: dict[tuple[str, str], dict[str, str]] = {
         "match_dec": "dec",
         "redshift": "z",
     },
-    ("ned", "cone"): {
+    ("ned", "cone"): {  # NED object-search schema as of 2026-12 (see _NED_CONE_LEGACY)
         "match_id": "Object Name",
-        "match_type": "Type",
+        "match_type": "Phys Type",
         "match_ra": "RA",
-        "match_dec": "DEC",
-        "redshift": "Redshift",
+        "match_dec": "Dec",
+        "redshift": "Redshift (z)",
     },
     ("gaia", "xmatch"): {
         "match_id": "DR3Name",
@@ -727,6 +727,23 @@ def _fetch_field_tap(url: str, table: str, key: tuple[str, str]) -> Callable[...
     return fetch
 
 
+# The pre-2026-12 NED object search named these columns differently. In the current schema,
+# "Redshift" is the *number* of redshift measurements, so a legacy table is detected by its
+# "Type" column and renamed as a whole; the two schemas are never mixed column by column.
+_NED_CONE_LEGACY = {"Type": "Phys Type", "DEC": "Dec", "Redshift": "Redshift (z)"}
+
+
+def _ned_cone_current(t: Table) -> Table:
+    """Rename a legacy NED object-search table to the current column names (no-op otherwise)."""
+    if "Phys Type" in t.colnames or "Type" not in t.colnames:
+        return t
+    t = t.copy(copy_data=False)
+    for old, new in _NED_CONE_LEGACY.items():
+        if old in t.colnames:
+            t.rename_column(old, new)
+    return t
+
+
 def _fetch_ned_cone(coords: SkyCoord, radius_arcsec: float, opts: _Options) -> Table:
     from astroquery import cache_conf
     from astroquery.ipac.ned import Ned
@@ -738,7 +755,7 @@ def _fetch_ned_cone(coords: SkyCoord, radius_arcsec: float, opts: _Options) -> T
             parts = [Ned.query_region(c, radius=radius_arcsec * u.arcsec) for c in coords]
     finally:
         Ned.TIMEOUT = previous
-    parts = [p[cols] for p in parts if len(p)]
+    parts = [_ned_cone_current(p)[cols] for p in parts if len(p)]
     if not parts:
         return Table(names=cols, dtype=(str, str, float, float, float))
     return parts[0] if len(parts) == 1 else vstack(parts, metadata_conflicts="silent")
@@ -794,6 +811,8 @@ def _adql_cones(coords: SkyCoord, radius_arcsec: float) -> str:
 def _normalize(service: str, backend: str, raw: Table) -> Table:
     """Map raw service rows to the object columns (``_STR_COLS`` + ``_FLOAT_COLS``)."""
     mapping = RAW_COLUMNS[(service, backend)]
+    if (service, backend) == ("ned", "cone"):
+        raw = _ned_cone_current(raw)  # recorded responses may carry the legacy schema
     missing = [c for c in mapping.values() if c not in raw.colnames]
     if missing:
         raise KeyError(f"{service}/{backend} response lacks columns {missing}")

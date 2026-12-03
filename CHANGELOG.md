@@ -2,6 +2,18 @@
 
 Newest first. Results, failed approaches and the handoff state; not a diary.
 
+## 2026-12-03: NED object-search schema changed; the `ned`/`cone` fallback reads it (#751)
+- **Question:** why does the NED `cone` fallback fail live with `KeyError: 'Type'` (#751 re-check, 2026-12-02)?
+- **Result:** NED's object search (astroquery 0.4.12 `Ned.query_region`) now returns `Phys Type`, `Dec` and
+  `Redshift (z)`; the column still named `Redshift` is now the *number* of redshift measurements. A rename of only
+  `Type` would have read that count as z. `RAW_COLUMNS[("ned", "cone")]` uses the new names; a legacy table
+  (detected by `Type`) is renamed as a whole (`_ned_cone_current`). Type codes are unchanged (SMACS 0723 60″ cone:
+  G 195, G_Lens 108, * 20, GClstr 4, blank 212). Offline tests cover both schemas.
+- **Live:** `pytest --run-network tests/test_crossmatch.py` 49 passed / 4 failed; NED cone now succeeds; the 4
+  failures are CDS XMatch reset, SIMBAD TAP capabilities unreachable and Gaia TAP HTTP 429 ("anonymous user has
+  reached the maximum number of jobs in the queue (50)", 06:08Z). #1319's live Gaia test fails on the same 429.
+- **Handoff:** #751 merges once CDS and Gaia TAP answer the live tests.
+
 ## 2026-11-24: SN Athena not seen in the new HST 18470 visit 6 (D-034 addendum)
 - **Question:** has the next SN Athena image appeared in HST 18470 visit 6 (`ifu906010`, F105W, 2026-11-24, public
   the same day)? Plan committed before measuring (`results/transients/athena_hst18470_v6/PLAN.md`).
