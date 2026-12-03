@@ -15,8 +15,10 @@ Newest first. Results, failed approaches and the handoff state; not a diary.
   The TAP events query still returns HTTP 429 (anonymous queue cap), but DataLink answers (this check used it).
 - **Failed approach:** 10 parallel DataLink requests mostly got empty replies (curl exit 52), so the script now
   fetches sequentially with back-off.
-- **Handoff:** X3 G2 development needs a frozen plan first (X3.md "Next"). Re-run the #1319 live test once
-  Gaia TAP accepts anonymous jobs.
+- **Live check done 14:20Z:** `pytest --run-network tests/test_w3_gaia.py` 9 passed; Gaia live tests in
+  `test_crossmatch.py` 8 passed; offline 2656 passed. `/code-review` (low) on the full #1319 diff: no findings.
+- **Handoff:** X3 G2 development needs a frozen plan first (X3.md "Next"). #1319 is merge-ready; cloud sessions
+  have no GitHub MCP merge tool since 2026-11-30, so merges wait for the owner or a local session.
 
 ## 2026-12-02: Gaia DataLink now defaults to DR4; DR3 epoch photometry requests pin `RELEASE=Gaia DR3` (#1318)
 - **Question:** with the Gaia archive back after the DR4 deployment (TAP answers again at 11:10Z, `gaiadr4` schema
