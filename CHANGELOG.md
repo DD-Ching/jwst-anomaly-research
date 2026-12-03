@@ -2,6 +2,22 @@
 
 Newest first. Results, failed approaches and the handoff state; not a diary.
 
+## 2026-12-03: X3 reopen condition met: DR4 epoch astrometry has honest per-CCD AL errors at or below the assumption
+- **Question:** does DR4 `epoch_astrometry` carry AL coordinates, scan angles and σ for G ≲ 17 sources at the
+  per-transit precision the X3 G2 measurability table assumed (0.11 / 0.28 / 0.73 mas at G 15 / 17 / 19)? Decision
+  rule in `docs/state/units/X3.md` (2026-12-03 section).
+- **Result** (`results/x3/g2_dr4_astrometry_check.json`, `scripts/x3_dr4_astrometry_check.py`): released DR4 docs
+  (§25.3.1) keep the fields. On X3 dev sources, the per-transit formal σ_AL is ≈ 0.08–0.12 mas at G 15–16, ≈ 0.2 at
+  G 17 and ≈ 0.65 at G 19. A 5-parameter AL fit gives χ²_red 0.92–1.11 for every zero-excess-noise source, and one
+  excess-noise source does not fit (χ²_red 92). Condition met; the G2 table is conservative. Not yet a search and
+  no candidate.
+- **Live check still owed for #1319:** `pytest --run-network tests/test_w3_gaia.py` 1 failed / 8 passed at 03:09Z.
+  The TAP events query still returns HTTP 429 (anonymous queue cap), but DataLink answers (this check used it).
+- **Failed approach:** 10 parallel DataLink requests mostly got empty replies (curl exit 52), so the script now
+  fetches sequentially with back-off.
+- **Handoff:** X3 G2 development needs a frozen plan first (X3.md "Next"). Re-run the #1319 live test once
+  Gaia TAP accepts anonymous jobs.
+
 ## 2026-12-02: Gaia DataLink now defaults to DR4; DR3 epoch photometry requests pin `RELEASE=Gaia DR3` (#1318)
 - **Question:** with the Gaia archive back after the DR4 deployment (TAP answers again at 11:10Z, `gaiadr4` schema
   listed), do the #1318 Gaia live tests pass?
