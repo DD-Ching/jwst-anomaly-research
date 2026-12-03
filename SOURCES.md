@@ -1758,6 +1758,10 @@ Inputs are pinned by sha256 in `data/manifests/e1_events.ecsv` (4.7 MB in total;
   https://www.cosmos.esa.int/web/gaia/iow_20260703 (2.8 billion sources, 142 billion detections).
 - Gaia DR4 release date, 2 December 2026: https://www.cosmos.esa.int/web/gaia/release. Epoch-photometry coverage is
   not yet stated on https://www.cosmos.esa.int/web/gaia/data-release-4.
+- Gaia DR4 Documentation release 1.0, §25.3.1 `epoch_astrometry` (accessed 2026-12-03):
+  https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_astrometry/ssec_dm_epoch_astrometry.html;
+  data via DataLink https://gea.esac.esa.int/data-server/data (`RETRIEVAL_TYPE=EPOCH_ASTROMETRY`, `RELEASE=Gaia DR4`,
+  `DATA_STRUCTURE=DATAMODEL_GAIA`; X3 check 2026-12-03, raw CSVs not kept).
 - PTA (S0 A):
   - NANOGrav 15-yr new-physics search, arXiv:2306.16219 (Sec. 6.2, Table 3);
   - Dror et al. arXiv:1901.04490;

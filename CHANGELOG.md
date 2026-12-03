@@ -2,6 +2,45 @@
 
 Newest first. Results, failed approaches and the handoff state; not a diary.
 
+## 2026-12-03: X3 reopen condition met: DR4 epoch astrometry has honest per-CCD AL errors at or below the assumption
+- **Question:** does DR4 `epoch_astrometry` carry AL coordinates, scan angles and σ for G ≲ 17 sources at the
+  per-transit precision the X3 G2 measurability table assumed (0.11 / 0.28 / 0.73 mas at G 15 / 17 / 19)? Decision
+  rule in `docs/state/units/X3.md` (2026-12-03 section).
+- **Result** (`results/x3/g2_dr4_astrometry_check.json`, `scripts/x3_dr4_astrometry_check.py`): released DR4 docs
+  (§25.3.1) keep the fields. On X3 dev sources, the per-transit formal σ_AL is ≈ 0.08–0.12 mas at G 15–16, ≈ 0.2 at
+  G 17 and ≈ 0.65 at G 19. A 5-parameter AL fit gives χ²_red 0.92–1.11 for every zero-excess-noise source, and one
+  excess-noise source does not fit (χ²_red 92). Condition met; the G2 table is conservative. Not yet a search and
+  no candidate.
+- **Live check still owed for #1319:** `pytest --run-network tests/test_w3_gaia.py` 1 failed / 8 passed at 03:09Z.
+  The TAP events query still returns HTTP 429 (anonymous queue cap), but DataLink answers (this check used it).
+- **Failed approach:** 10 parallel DataLink requests mostly got empty replies (curl exit 52), so the script now
+  fetches sequentially with back-off.
+- **Live check done 14:20Z:** `pytest --run-network tests/test_w3_gaia.py` 9 passed; Gaia live tests in
+  `test_crossmatch.py` 8 passed; offline 2656 passed. `/code-review` (low) on the full #1319 diff: no findings.
+- **Handoff:** X3 G2 development needs a frozen plan first (X3.md "Next"). #1319 is merge-ready; cloud sessions
+  have no GitHub MCP merge tool since 2026-11-30, so merges wait for the owner or a local session.
+
+## 2026-12-02: Gaia DataLink now defaults to DR4; DR3 epoch photometry requests pin `RELEASE=Gaia DR3` (#1318)
+- **Question:** with the Gaia archive back after the DR4 deployment (TAP answers again at 11:10Z, `gaiadr4` schema
+  listed), do the #1318 Gaia live tests pass?
+- **Result:** `test_live_gaia_field_backend` passes; `test_live_gaia_events_methods_and_one_light_curve` failed with
+  `KeyError: 'g_transit_time'`. The data server now resolves a bare `source_id` to **DR4** epoch photometry
+  (`g_obs_time, g_flux, ...`, solution_id 4545785689505005588); with `RELEASE=Gaia DR3` it returns the DR3 columns
+  (checked on 4042390512917208960). `gaia_mulens._fetch_batch` and the `w3_gaia.py manifest` URIs now name the
+  release (`DATALINK_RELEASE`); the unit test asserts it. Offline suite 2654 passed; the live re-run after the fix
+  hit TAP / DataLink HTTP 503 (archive flapping on release day), so the live check is still owed.
+  12:10Z re-check: the fixed `_fetch_batch` on 4042390512917208960 returns DR3 columns (`g_transit_time, ...`,
+  38 epochs); the live test still fails before DataLink, at the TAP events query (HTTP 429, archive rate-limiting).
+- **X3 G2 (documents and TAP metadata only, no data read):** DR4 `epoch_astrometry` and `epoch_photometry` are
+  DataLink-only (not TAP tables); `epoch_photometry` lists 121,845,163,512 rows (7.2 TB). ESA's DR4 content page is
+  still dated 14 September 2026 and gives no per-transit AL precision, so X3 stays paused.
+- **Failed approach:** none. **Handoff:** re-run `pytest --run-network tests/test_w3_gaia.py` once the archive is
+  stable; then the full live suite for #1318 (CDS still down). Any X3/W3 DR3 light curve cached on 2026-12-02 without
+  the fix may hold DR4 columns: delete such cache files (header starts `solution_id,source_id,transit_id,g_n_obs`).
+- **16:10Z re-check:** still `1 failed, 8 passed` (`tests/test_w3_gaia.py`, HTTP 429 at the TAP events query). The
+  429 page says "User (anonymous) has reached the maximum number of jobs allowed per user in the queue (50)": an
+  archive-wide per-anonymous-user job cap on release day, not a request-rate bug in our code, so no retry logic added.
+
 ## 2026-11-24: SN Athena not seen in the new HST 18470 visit 6 (D-034 addendum)
 - **Question:** has the next SN Athena image appeared in HST 18470 visit 6 (`ifu906010`, F105W, 2026-11-24, public
   the same day)? Plan committed before measuring (`results/transients/athena_hst18470_v6/PLAN.md`).
