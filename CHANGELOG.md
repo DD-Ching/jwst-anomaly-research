@@ -2,6 +2,15 @@
 
 Newest first. Results, failed approaches and the handoff state; not a diary.
 
+## 2026-12-06: X3 G2 plan frozen before any DR4 light curve (execution waits for the owner)
+- **Question:** with the DR4 reopen condition met (2026-12-03), how should G2 run so that it tests W3 on unseen data
+  only and stays inside the 4 h stage budget?
+- **Result:** plan only, no data read (`docs/state/units/X3.md`, "G2 plan"). It splits DR4 into new sources (N1) and
+  post-2017-05-28 epochs of DR3 GAPS sources (N2), keeps the G1 screen and vetting frozen, re-calibrates on DR4 dev
+  against gates C1′–C4′, and uses epoch astrometry only to describe flags with G ≤ 17. A joint likelihood over the
+  whole sample was rejected: the capability is narrow and it would need the 62 TB table.
+- **Handoff:** P1 (data route, metadata only) starts once the owner authorizes G2; the trial ended before G2.
+
 ## 2026-12-03: X3 reopen condition met: DR4 epoch astrometry has honest per-CCD AL errors at or below the assumption
 - **Question:** does DR4 `epoch_astrometry` carry AL coordinates, scan angles and σ for G ≲ 17 sources at the
   per-transit precision the X3 G2 measurability table assumed (0.11 / 0.28 / 0.73 mas at G 15 / 17 / 19)? Decision
