@@ -73,8 +73,10 @@ Rules, weekly split (45 % routine search / 30 % high-risk / 15 % verification / 
   196 flags, every one failing a costed (post hoc) ordinary rule, no candidate; conditional limit Γ₉₅ < 1 × 10⁻⁵ per star per year for
   photocentre-stable events (blended events are mostly vetoed by RUWE, a model estimate). G2 prerequisite done:
   astrometry mostly repeats the ordinary blend effect; only the lens image shift is new, measurable for G ≲ 17,
-  θ_E ≳ 3 mas and t_E ≈ 100 d (under the assumed per-transit σ). Next: wait for ESA's DR4 epoch-astrometry documentation (2 Dec 2026); develop only if it carries AL
-  coordinates, scan angles and σ for those sources.
+  θ_E ≳ 3 mas and t_E ≈ 100 d (under the assumed per-transit σ). **Reopen condition met 2026-12-03** (X3.md "DR4
+  reopen condition checked on data"): DR4 epoch astrometry carries per-CCD AL coordinates, scan angles and honest σ
+  (χ²_red ≈ 1 on 8 dev sources); per-transit σ_AL at or below the assumption. Next: frozen G2 plan, then the joint
+  photometry + astrometry likelihood on dev injections against O1.
 
 - **W3 / Kepler pilot 2026-10-24** (`results/w3_kepler/RESULT.md`, D-107):
   - Validation passed: 78–91 / 100 per cell, 0 control passes.

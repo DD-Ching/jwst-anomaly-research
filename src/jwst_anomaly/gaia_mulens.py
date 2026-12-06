@@ -41,6 +41,9 @@ from jwst_anomaly.signatures import standard_light_curve
 
 TAP_SYNC = "https://gea.esac.esa.int/tap-server/tap/sync"
 DATALINK = "https://gea.esac.esa.int/data-server/data"
+# Since Gaia DR4 went public (2026-12-02) the data server resolves bare source_ids to DR4,
+# whose epoch photometry has other columns (g_obs_time, g_flux, ...): name the release.
+DATALINK_RELEASE = "Gaia DR3"
 EVENTS_QUERY = "SELECT * FROM gaiadr3.vari_microlensing"
 GAIA_T0 = 2455197.5  # Gaia time = BJD(TCB) − 2455197.5
 T_FIRST, T_LAST = 2456863.9375, 2457901.86389  # DR3 photometry window (JD; Wyrzykowski+23 §2)
@@ -169,6 +172,7 @@ class GaiaDR3Microlensing:
                 "DATA_STRUCTURE": "DATAMODEL_STANDARD",
                 "FORMAT": "CSV",
                 "VALID_DATA": "false",
+                "RELEASE": DATALINK_RELEASE,
                 "ID": ",".join(ids),
             }
         ).encode()

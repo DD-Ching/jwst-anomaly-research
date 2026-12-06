@@ -1,0 +1,159 @@
+{
+ "meta": {
+  "provenance": {
+   "epoch_astrometry": "observed",
+   "fits": "derived",
+   "five_param_model": "assumption"
+  },
+  "release": "Gaia DR4",
+  "service": "https://gea.esac.esa.int/data-server/data",
+  "accessed_utc": "2026-12-03T03:39Z"
+ },
+ "sources": [
+  {
+   "source_id": 4042390512917208960,
+   "n_rows": 77,
+   "g_mag": 13.775345,
+   "agis_source_excess_noise_mas": 0.0,
+   "n_ccd": 617,
+   "n_transit": 71,
+   "parallax_mas": 0.46761103188324177,
+   "sigma_al_ccd_median_mas": 0.12697947,
+   "sigma_al_transit_median_mas": 0.04327353781730568,
+   "chi2_red_ccd": 1.110028996642233,
+   "rms_transit_z": 1.1063140548730452,
+   "status": "ok"
+  },
+  {
+   "source_id": 387842182555045120,
+   "n_rows": 68,
+   "g_mag": 15.06262,
+   "agis_source_excess_noise_mas": 2.0507388,
+   "n_ccd": 549,
+   "n_transit": 62,
+   "parallax_mas": 10.934533257011354,
+   "sigma_al_ccd_median_mas": 0.22846118,
+   "sigma_al_transit_median_mas": 0.07823005752108254,
+   "chi2_red_ccd": 92.035271910121,
+   "rms_transit_z": 28.154981806869333,
+   "status": "ok"
+  },
+  {
+   "source_id": 375403678091880320,
+   "n_rows": 0,
+   "status": "no_data"
+  },
+  {
+   "source_id": 364449660356727680,
+   "n_rows": 69,
+   "g_mag": 16.036686,
+   "agis_source_excess_noise_mas": 0.0,
+   "n_ccd": 517,
+   "n_transit": 59,
+   "parallax_mas": 0.28653669821430255,
+   "sigma_al_ccd_median_mas": 0.34837124,
+   "sigma_al_transit_median_mas": 0.12048011088349352,
+   "chi2_red_ccd": 0.9735049731892929,
+   "rms_transit_z": 0.9894122553084675,
+   "status": "ok"
+  },
+  {
+   "source_id": 367252143697084800,
+   "n_rows": 80,
+   "g_mag": 15.935957,
+   "agis_source_excess_noise_mas": 0.0,
+   "n_ccd": 590,
+   "n_transit": 67,
+   "parallax_mas": 0.48293946954374656,
+   "sigma_al_ccd_median_mas": 0.325705975,
+   "sigma_al_transit_median_mas": 0.11227755690889799,
+   "chi2_red_ccd": 1.0339900490259402,
+   "rms_transit_z": 1.1472081720074618,
+   "status": "ok"
+  },
+  {
+   "source_id": 377466606720016640,
+   "n_rows": 91,
+   "g_mag": 17.0649,
+   "agis_source_excess_noise_mas": 0.0,
+   "n_ccd": 725,
+   "n_transit": 82,
+   "parallax_mas": 0.8382273064562885,
+   "sigma_al_ccd_median_mas": 0.60596013,
+   "sigma_al_transit_median_mas": 0.20678667050746735,
+   "chi2_red_ccd": 1.003932686287927,
+   "rms_transit_z": 1.0198740921393064,
+   "status": "ok"
+  },
+  {
+   "source_id": 375156945106184320,
+   "n_rows": 73,
+   "g_mag": 16.938944,
+   "agis_source_excess_noise_mas": 0.0,
+   "n_ccd": 572,
+   "n_transit": 65,
+   "parallax_mas": 0.2843151605508156,
+   "sigma_al_ccd_median_mas": 0.55187165,
+   "sigma_al_transit_median_mas": 0.18793306346983205,
+   "chi2_red_ccd": 1.0093182484172667,
+   "rms_transit_z": 0.9527711849848692,
+   "status": "ok"
+  },
+  {
+   "source_id": 383587308777381760,
+   "n_rows": 104,
+   "g_mag": 18.033588,
+   "agis_source_excess_noise_mas": 0.0,
+   "n_ccd": 809,
+   "n_transit": 93,
+   "parallax_mas": 0.4940129410162896,
+   "sigma_al_ccd_median_mas": 1.0869846,
+   "sigma_al_transit_median_mas": 0.376201470176865,
+   "chi2_red_ccd": 1.0162808750826564,
+   "rms_transit_z": 0.9554210270687393,
+   "status": "ok"
+  },
+  {
+   "source_id": 382449554761370880,
+   "n_rows": 64,
+   "g_mag": 18.034784,
+   "agis_source_excess_noise_mas": 0.0,
+   "n_ccd": 483,
+   "n_transit": 55,
+   "parallax_mas": 0.2016433534382059,
+   "sigma_al_ccd_median_mas": 1.05958,
+   "sigma_al_transit_median_mas": 0.360290581765521,
+   "chi2_red_ccd": 0.9198815167085586,
+   "rms_transit_z": 0.8922228597318946,
+   "status": "ok"
+  },
+  {
+   "source_id": 368126938340497280,
+   "n_rows": 79,
+   "g_mag": 18.914604,
+   "agis_source_excess_noise_mas": 0.0,
+   "n_ccd": 608,
+   "n_transit": 69,
+   "parallax_mas": 1.0559938166431249,
+   "sigma_al_ccd_median_mas": 1.9140149499999999,
+   "sigma_al_transit_median_mas": 0.6637981034358301,
+   "chi2_red_ccd": 1.0333969905573204,
+   "rms_transit_z": 0.9593361765491714,
+   "status": "ok"
+  },
+  {
+   "source_id": 375612069905640960,
+   "n_rows": 72,
+   "g_mag": 18.967316,
+   "agis_source_excess_noise_mas": 0.0,
+   "n_ccd": 562,
+   "n_transit": 64,
+   "parallax_mas": -0.3042836543079468,
+   "sigma_al_ccd_median_mas": 1.9412323,
+   "sigma_al_transit_median_mas": 0.6441560471357275,
+   "chi2_red_ccd": 1.0793779763703408,
+   "rms_transit_z": 1.0295641674129252,
+   "status": "ok"
+  }
+ ]
+}
