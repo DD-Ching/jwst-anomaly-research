@@ -185,12 +185,16 @@ RAW_COLUMNS: dict[tuple[str, str], dict[str, str]] = {
         "match_dec": "dec",
         "redshift": "z",
     },
+    # NED's object-search schema as served on 2026-12-07 (astroquery 0.4.12's fixtures match it):
+    # "Type" became "Phys Type" (physical class only; IrS/XrayS-style source types moved to
+    # "EM Region"), "DEC" became "Dec", and z moved to "Redshift (z)". "Redshift" is still a column
+    # but now counts redshift measurements, so it must never be mapped to z.
     ("ned", "cone"): {
         "match_id": "Object Name",
-        "match_type": "Type",
+        "match_type": "Phys Type",
         "match_ra": "RA",
-        "match_dec": "DEC",
-        "redshift": "Redshift",
+        "match_dec": "Dec",
+        "redshift": "Redshift (z)",
     },
     ("gaia", "xmatch"): {
         "match_id": "DR3Name",
