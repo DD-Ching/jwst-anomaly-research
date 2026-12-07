@@ -15,6 +15,9 @@ Newest first. Results, failed approaches and the handoff state; not a diary.
 - **Failed approach:** none. **Services:** SIMBAD-CDS TAP 404 (08:10Z); #751 waits.
 - **Handoff:** merge #1319 (fixes the Gaia events test), then this PR; re-run the weekly live suite; close #1318 when
   only CDS failures remain or CDS is back.
+- **Merge order (13:15Z check):** this PR and #751 conflict (`crossmatch.py`, `test_crossmatch.py`): #751 fixed the
+  same NED schema change on 2026-12-03 and also renames legacy tables. Merge #1319, then #751, then merge
+  `origin/main` into this branch keeping #751's `crossmatch.py` and both sets of NED tests, and this fixture.
 
 ## 2026-11-30: weekly network run 46493409807 diagnosed: all 12 failures upstream (#1318)
 - **Question:** did code or an upstream service break the 2026-11-30 weekly live run (12 failed / 2671 passed)?
