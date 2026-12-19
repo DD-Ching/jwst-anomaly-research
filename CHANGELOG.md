@@ -2,6 +2,34 @@
 
 Newest first. Results, failed approaches and the handoff state; not a diary.
 
+## 2026-12-07: NED object-search schema changed; crossmatch NED cone fallback fixed (#1318)
+- **Question:** with Gaia's TAP back, which #1318 live failures remain, and are any ours?
+- **Result:** `test_live_gaia_field_backend` passes again. `test_live_gaia_events_methods_and_one_light_curve` fails
+  on `main` (`KeyError: 'g_transit_time'`) and passes on #1319's branch (1 passed, live). New and ours:
+  NED's `Ned.query_region` now serves `Phys Type` / `Dec` / `Redshift (z)` instead of `Type` / `DEC` / `Redshift`
+  (astroquery 0.4.12's own fixtures match), so the `ned/cone` fallback raised `KeyError`. Trap: `Redshift` still
+  exists but counts redshift measurements, so a plain rename would read counts as z. `RAW_COLUMNS[("ned","cone")]`
+  now maps the new names; `tests/data/xmatch_raw_ned_cone.ecsv` re-recorded live (5 rows; WISEA J072318.32-732655.3
+  is now NED `*`, formerly `IrS`; IR/X-ray source types moved to `EM Region`). New offline test pins z ≠ the count.
+  Offline 2655 passed; `test_live_fallback_backends` now fails only on SIMBAD-CDS TAP 404 (upstream).
+- **Failed approach:** none. **Services:** SIMBAD-CDS TAP 404 (08:10Z); #751 waits.
+- **Handoff:** merge #1319 (fixes the Gaia events test), then this PR; re-run the weekly live suite; close #1318 when
+  only CDS failures remain or CDS is back.
+- **Merge order (13:15Z check):** this PR and #751 conflict (`crossmatch.py`, `test_crossmatch.py`): #751 fixed the
+  same NED schema change on 2026-12-03 and also renames legacy tables. Merge #1319, then #751, then merge
+  `origin/main` into this branch keeping #751's `crossmatch.py` and both sets of NED tests, and this fixture.
+
+## 2026-11-30: weekly network run 46493409807 diagnosed: all 12 failures upstream (#1318)
+- **Question:** did code or an upstream service break the 2026-11-30 weekly live run (12 failed / 2671 passed)?
+- **Result:** upstream only, no code change. ESA Gaia archive (`gea.esac.esa.int`, TAP and `/archive/`) answers an
+  HTML page "Preparing for Gaia DR4 ... temporarily unavailable" (20:15Z), hence the ADQL "syntax error" and the
+  1-column table (`test_live_gaia_field_backend`, `test_w3_gaia::test_live_gaia_events_...`). The 9 CDS tests
+  persist from the 2026-11-23 diagnosis (cdsarc now DNS failure in CI / proxy 502 here, SIMBAD TAP 404, XMatch
+  reset). `test_a370_canucsref` (STScI connection reset) passes on re-run here; `gaia.aip.de` TAP answers.
+- **Failed approach:** none. HST 18470 still 36 rows, newest t_min 61368.240 (no visit after ifu906).
+- **Handoff:** re-run the live suite after Gaia DR4 goes public (2026-12-02) and when CDS returns; close #1318 when
+  green. A Gaia mirror fallback (AIP) is not worth adding for a 2-day outage.
+
 ## 2026-11-24: SN Athena not seen in the new HST 18470 visit 6 (D-034 addendum)
 - **Question:** has the next SN Athena image appeared in HST 18470 visit 6 (`ifu906010`, F105W, 2026-11-24, public
   the same day)? Plan committed before measuring (`results/transients/athena_hst18470_v6/PLAN.md`).

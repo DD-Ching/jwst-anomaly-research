@@ -546,8 +546,33 @@ def test_ned_cone_empty_result_has_correct_dtypes(monkeypatch):
     opts = xm._Options(timeout_s=5.0, retries=0, backoff_s=0.0)
     empty = xm._fetch_ned_cone(coords, RADIUS, opts)
     assert len(empty) == 0
-    assert empty["Type"].dtype.kind == "U" and empty["DEC"].dtype.kind == "f"
+    assert empty["Phys Type"].dtype.kind == "U" and empty["Dec"].dtype.kind == "f"
     assert len(xm._normalize("ned", "cone", empty)) == 0
+
+
+def test_ned_cone_reads_current_schema_not_the_redshift_count(monkeypatch):
+    """NED's object search (schema seen 2026-12-07): z is "Redshift (z)"; "Redshift" is a count."""
+    from astroquery.ipac.ned import Ned
+
+    served = Table(
+        {
+            "No.": [1],
+            "Object Name": ["WISEA J000000.00-300000.0"],
+            "RA": [10.0],
+            "Dec": [-30.0],
+            "Redshift (z)": [0.3456],
+            "Phys Type": ["G"],
+            "EM Region": ["IR"],
+            "Redshift": [3],
+        }
+    )
+    monkeypatch.setattr(Ned, "query_region", lambda *a, **k: served)
+    coords = SkyCoord([10.0], [-30.0], unit="deg")
+    opts = xm._Options(timeout_s=5.0, retries=0, backoff_s=0.0)
+    objs = xm._normalize("ned", "cone", xm._fetch_ned_cone(coords, RADIUS, opts))
+    assert list(objs["match_type"]) == ["G"]
+    assert objs["redshift"][0] == pytest.approx(0.3456)
+    assert objs["match_dec"][0] == pytest.approx(-30.0)
 
 
 def test_backend_names_are_case_insensitive(targets, replay):
