@@ -1,0 +1,56 @@
+"""Exploratory FLT quick-look for Athena v7 (not the frozen drz rule). Same aperture/annulus/random-aperture errors."""
+import sys, json, warnings
+warnings.filterwarnings("ignore")
+sys.path.insert(0, "scripts")
+import numpy as np
+from astropy.io import fits
+from astropy.wcs import WCS
+from astroquery.mast import Observations
+from hit_lightcurve import aperture_photometry
+from athena_hst18470 import POS
+D = sys.argv[1]; out = {}
+stamps = {}
+for visit in ("ifu901010", "ifu907*"):
+    o = Observations.query_criteria(proposal_id="18470", obs_id=visit)
+    o = o[[str(f) == "F105W" for f in o["filters"]]]
+    p = Observations.get_product_list(o)
+    p = p[[str(x).endswith("_flt.fits") for x in p["productFilename"]]]
+    dl = Observations.download_products(p, download_dir=D, cache=True)
+    for fn in dl["Local Path"]:
+        with fits.open(fn) as h:
+            sci = h["SCI"].data.astype(float); w = WCS(h["SCI"].header, h)
+            k = h["SCI"].header.get("PHOTFNU", h[0].header.get("PHOTFNU")) * 1e9
+            sc = float(np.sqrt(abs(np.linalg.det(w.pixel_scale_matrix)))) * 3600
+            filt = h[0].header["FILTER"]; mjd = h[0].header["EXPSTART"]
+        rec = {"filter": filt, "mjd": round(mjd, 3)}
+        for name, (ra, dec) in POS.items():
+            x, y = (float(t) for t in w.all_world2pix([[ra, dec]], 0)[0])
+            f = aperture_photometry(sci, x, y, 0.2 / sc, (0.6 / sc, 1.0 / sc)) * k
+            rng = np.random.default_rng(0); rnd = []
+            for _ in range(300):
+                xx, yy = x + rng.uniform(-60, 60), y + rng.uniform(-60, 60)
+                if np.hypot(xx - x, yy - y) * sc < 1.5: continue
+                q = aperture_photometry(sci, xx, yy, 0.2 / sc, (0.6 / sc, 1.0 / sc))
+                if np.isfinite(q): rnd.append(q * k)
+            e = 1.4826 * np.median(np.abs(np.array(rnd) - np.median(rnd)))
+            rec[name] = {"flux_njy": round(float(f), 1), "err_njy": round(float(e), 1)}
+            iy, ix = int(round(y)), int(round(x))
+            stamps[(fn.split("/")[-1][:9], name)] = sci[iy-15:iy+16, ix-15:ix+16] * k
+        out[fn.split("/")[-1][:9]] = rec; print(fn.split("/")[-1][:9], rec, flush=True)
+res = {}
+for name in POS:
+    a = [v[name] for k_, v in out.items() if k_.startswith("ifu901")]
+    b = [v[name] for k_, v in out.items() if k_.startswith("ifu907")]
+    fa, fb = np.mean([r["flux_njy"] for r in a]), np.mean([r["flux_njy"] for r in b])
+    ea = np.sqrt(sum(r["err_njy"]**2 for r in a)) / len(a); eb = np.sqrt(sum(r["err_njy"]**2 for r in b)) / len(b)
+    sd = float(np.hypot(ea, eb)); res[name] = {"f1_njy": round(fa,1), "f7_njy": round(fb,1), "delta_njy": round(fb-fa,1), "sigma_d_njy": round(sd,1), "z": round((fb-fa)/sd,2)}
+print(json.dumps(res, indent=1))
+json.dump({"label": "exploratory (FLT quick-look, not the frozen drz rule)", "exposures": out, "v7_minus_v1": res}, open(sys.argv[2] + "/flt_quicklook.json", "w"), indent=1)
+import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+ks = sorted({k_[0] for k_ in stamps}); fig, ax = plt.subplots(2, len(ks), figsize=(2*len(ks), 4.2), squeeze=False)
+for j, e in enumerate(ks):
+    for i, name in enumerate(POS):
+        s = stamps[(e, name)]; ref = stamps[(ks[0], name)]
+        lo, hi = np.nanpercentile(ref, (5, 99.5)); ax[i,j].imshow(s, origin="lower", cmap="gray", vmin=lo, vmax=hi)
+        ax[i,j].plot(15, 15, "r+"); ax[i,j].set_title(f"{e} {name}", fontsize=6); ax[i,j].set_xticks([]); ax[i,j].set_yticks([])
+plt.tight_layout(); plt.savefig(sys.argv[2] + "/flt_stamps.png", dpi=90)

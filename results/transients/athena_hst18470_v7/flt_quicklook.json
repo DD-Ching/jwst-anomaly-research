@@ -1,0 +1,105 @@
+{
+ "label": "exploratory (FLT quick-look, not the frozen drz rule)",
+ "exposures": {
+  "ifu901hbq": {
+   "filter": "F105W",
+   "mjd": 61263.733,
+   "athena2_12781": {
+    "flux_njy": 169.6,
+    "err_njy": 54.8
+   },
+   "glafic_7p6": {
+    "flux_njy": 19.3,
+    "err_njy": 47.7
+   }
+  },
+  "ifu901haq": {
+   "filter": "F105W",
+   "mjd": 61263.729,
+   "athena2_12781": {
+    "flux_njy": 137.6,
+    "err_njy": 54.7
+   },
+   "glafic_7p6": {
+    "flux_njy": -11.5,
+    "err_njy": 49.0
+   }
+  },
+  "ifu901hdq": {
+   "filter": "F105W",
+   "mjd": 61263.736,
+   "athena2_12781": {
+    "flux_njy": 249.5,
+    "err_njy": 55.2
+   },
+   "glafic_7p6": {
+    "flux_njy": -5.7,
+    "err_njy": 62.6
+   }
+  },
+  "hst_18470": {
+   "filter": "F105W",
+   "mjd": 61263.736,
+   "athena2_12781": {
+    "flux_njy": 256.7,
+    "err_njy": 57.9
+   },
+   "glafic_7p6": {
+    "flux_njy": 8.8,
+    "err_njy": 63.5
+   }
+  },
+  "ifu907ioq": {
+   "filter": "F105W",
+   "mjd": 61396.466,
+   "athena2_12781": {
+    "flux_njy": 83.6,
+    "err_njy": 50.0
+   },
+   "glafic_7p6": {
+    "flux_njy": 14.4,
+    "err_njy": 48.6
+   }
+  },
+  "ifu907inq": {
+   "filter": "F105W",
+   "mjd": 61396.463,
+   "athena2_12781": {
+    "flux_njy": 242.7,
+    "err_njy": 50.3
+   },
+   "glafic_7p6": {
+    "flux_njy": 73.4,
+    "err_njy": 53.0
+   }
+  },
+  "ifu907iqq": {
+   "filter": "F105W",
+   "mjd": 61396.469,
+   "athena2_12781": {
+    "flux_njy": 104.5,
+    "err_njy": 49.2
+   },
+   "glafic_7p6": {
+    "flux_njy": 8.5,
+    "err_njy": 47.7
+   }
+  }
+ },
+ "v7_minus_v1": {
+  "athena2_12781": {
+   "f1_njy": 185.6,
+   "f7_njy": 143.6,
+   "delta_njy": -42.0,
+   "sigma_d_njy": 42.8,
+   "z": -0.98
+  },
+  "glafic_7p6": {
+   "f1_njy": 0.7,
+   "f7_njy": 32.1,
+   "delta_njy": 31.4,
+   "sigma_d_njy": 42.2,
+   "z": 0.74
+  }
+ }
+}
