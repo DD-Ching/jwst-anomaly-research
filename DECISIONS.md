@@ -3114,6 +3114,11 @@ frozen rule. Visit 6 (`ifu906010`, F105W, 2026-11-24): `not seen` at Athena-2 (�
 RELICS glafic 7.6″ position (+0.21 σ_d); stamps looked at. Both predictions stay open; no lens-model residual.
 Revisit if: as in 2026-11-08c.
 
+**Addendum 2026-12-23 (SN Athena, HST 18470 visit 7).** `results/transients/athena_hst18470_v7/RESULT.md`; same
+frozen rule (drz fetched directly because the MAST observation row lagged the file). Visit 7 (`ifu907010`, F105W,
+2026-12-22): `not seen` at Athena-2 (−0.17 σ_d) and at the RELICS glafic position (+0.35 σ_d); stamps looked at.
+Both predictions stay open; no lens-model residual. Revisit if: as in 2026-11-08c.
+
 **Addendum 2026-11-08 (rms-scaled `forced_check` radii; `results/lens_consistency/rms_radii/RESULT.md`).** Frozen census
 of the 55 stored `validate` image-plane tables (offline): 10 have 1″ < rms ≤ 2″, and in 6 of them the rms drops to
 ≤ 1″ without the single largest offset (`rms_outlier_driven`), so the frozen reading is "rms scale outlier-driven".

@@ -1,20 +1,24 @@
-# SN Athena in HST 18470 visit 7: interim result (2026-12-22 23:3xZ)
+# SN Athena in HST 18470 visit 7: result (2026-12-23 00:2xZ)
 
-**Frozen-rule outcome: `undetermined` (visit 7 drizzled product not yet in MAST).** At 23:2xZ MAST lists only the
-three visit-7 exposures (`ifu907inq/ioq/iqq`, F105W, 249 s each, `_flt` / `_ima`); the association `ifu907010` and its
-`_drz.fits` are not processed yet, so `scripts/athena_hst18470.py` (frozen in `../athena_hst18470_v5/PLAN.md`)
-returns `visit not available` (`summary.json`). Visits 1–6 reproduce the v6 `forced.json` numbers exactly.
+**Frozen-rule outcome: `not seen`** at both positions (`summary.json`, `forced.json`, `stamps.png`; rule frozen in
+`../athena_hst18470_v5/PLAN.md`). Visit 7 (`ifu907010`, WFC3/IR F105W, MJD 61396.46 = 2026-12-22) vs visit 1:
 
-**Exploratory FLT quick-look (not the frozen rule; `flt_quicklook.json`, `flt_stamps.png`, script
-`flt_quicklook.py.txt`).** Same 0.2″ aperture, 0.6–1.0″ annulus and 300 random-aperture errors on each F105W `_flt`
-(header WCS via `all_world2pix`), visit 7 (3 exposures) vs visit 1 (its 3 exposures plus the 3 HAP `hst_18470`
-copies of the same exposures; a duplicate, so σ is underestimated):
-- Athena-2 position: Δ = −42 ± 43 nJy (z −0.98); RELICS glafic position: Δ = +31 ± 42 nJy (z +0.74).
-- Stamps looked at: no new point source at either position in the three visit-7 exposures. Visit 7 is at a different
-  roll and FLTs are not north-up, so the host appears rotated; the FLT header WCS was not checked against the
-  drizzled astrometry (an error ≳ 0.2″ would move the aperture off the position): ASSUMPTION.
-- Reading: consistent with `not seen` (an `appeared` at ≥ 5 σ_d would need Δ ≳ 210 nJy), exploratory only.
+| Position | Δ (nJy) | σ_d (nJy) | z | `appeared` needs Δ ≥ | decision |
+|---|---|---|---|---|---|
+| Athena-2 (12781) | −7.0 | 42.1 | −0.17 | 210.3 | not seen |
+| RELICS glafic 7.6″ | +14.2 | 40.2 | +0.35 | 200.9 | not seen |
 
-**Next:** when `ifu907010_drz.fits` is public, run
-`python scripts/athena_hst18470.py <data> results/transients/athena_hst18470_v7 ifu901010 ... ifu907010`, look at
-`stamps.png`, record the frozen outcome here and in CHANGELOG (D-034 addendum).
+Visits 1–6 reproduce the v6 `forced.json` numbers exactly. Stamps looked at: no point source at either cross in visit
+7; the host is rotated with the roll (drz frames are not north-up) and keeps the same offsets from the cross and the
+neighbouring compact source as in visits 1–6.
+
+**Acquisition route (only deviation).** At 00:1xZ MAST's file server served `ifu907010_drz.fits` (last-modified
+2026-12-22 22:52:34 GMT, 12,695,040 bytes) while `Observations.query_criteria(obs_id="ifu907010")` still returned no
+row, so the frozen script reported `visit not available` (interim result, 23:3xZ). `direct_drz.py.txt` feeds the
+directly downloaded file to the frozen script's own photometry; nothing else changes.
+
+**Superseded interim:** the exploratory FLT quick-look (`flt_quicklook.json`, `flt_stamps.png`,
+`flt_quicklook.py.txt`; Athena-2 z −0.98, glafic z +0.74) agrees with the drz result.
+
+**Reading:** both windows stay open (discovery team to early Mar 2027; RELICS glafic 2027-09-14 to 2027-11-22). No
+lens-model residual. **Next:** repeat at the next public HST 18470 visit and the JWST 12781 epochs (2027-01/02).

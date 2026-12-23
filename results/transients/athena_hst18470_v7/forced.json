@@ -85,6 +85,16 @@
  },
  {
   "visit": "ifu907010",
-  "error": "not found"
+  "filter": "F105W",
+  "mjd": 61396.46,
+  "pixscale": 0.1282,
+  "athena2_12781": {
+   "flux_njy": 160.6,
+   "err_njy": 28.2
+  },
+  "glafic_7p6": {
+   "flux_njy": 24.6,
+   "err_njy": 27.7
+  }
  }
 ]

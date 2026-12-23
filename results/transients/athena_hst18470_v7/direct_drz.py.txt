@@ -1,0 +1,41 @@
+"""Run the frozen scripts/athena_hst18470.py photometry with visit 7 read from a directly downloaded drz.
+
+Reason: at 2026-12-23 00:1xZ MAST's file server serves ifu907010_drz.fits
+(https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/ifu907010_drz.fits, last-modified
+2026-12-22 22:52:34 GMT, 12,695,040 bytes) but astroquery Observations.query_criteria(obs_id="ifu907010")
+returns no row yet. Only the acquisition route differs; photometry, positions, rule and stamps are the
+frozen script's own code. Visits 1-6 go through the script's normal MAST route.
+
+Usage: python direct_drz.py.txt <data_dir> <out_dir> <ifu907010_drz.fits>
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path("scripts").resolve()))
+import athena_hst18470 as A  # noqa: E402
+from astropy.table import Table  # noqa: E402
+from astroquery.mast import Observations  # noqa: E402
+
+local = sys.argv[3]
+_q, _p, _d = Observations.query_criteria, Observations.get_product_list, Observations.download_products
+V7 = "ifu907010"
+
+
+def q(**kw):
+    return Table({"obs_id": [V7]}) if kw.get("obs_id") == V7 else _q(**kw)
+
+
+def p(obs):
+    return Table({"productFilename": [f"{V7}_drz.fits"]}) if list(obs["obs_id"]) == [V7] else _p(obs)
+
+
+def d(prod, **kw):
+    if list(prod["productFilename"]) == [f"{V7}_drz.fits"]:
+        return {"Local Path": [local]}
+    return _d(prod, **kw)
+
+
+Observations.query_criteria, Observations.get_product_list, Observations.download_products = q, p, d
+sys.argv = [sys.argv[0], sys.argv[1], sys.argv[2]] + [f"ifu90{i}010" for i in range(1, 8)]
+A.main()

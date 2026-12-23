@@ -2,6 +2,16 @@
 
 Newest first. Results, failed approaches and the handoff state; not a diary.
 
+## 2026-12-23: SN Athena not seen in HST 18470 visit 7 (D-034 addendum)
+- **Question:** has the next SN Athena image appeared in HST 18470 visit 7 (`ifu907010`, F105W, 2026-12-22)? Plan
+  committed before measuring (`results/transients/athena_hst18470_v7/PLAN.md`, 2026-12-22 23:3xZ).
+- **Result:** `not seen` at both positions (Athena-2 −0.17 σ_d, RELICS glafic +0.35 σ_d; `appeared` would need
+  ≥ 210 / 201 nJy); stamps looked at; visits 1–6 reproduce v6 exactly. Both windows stay open.
+- **Failed approach:** the frozen script's astroquery route found no `ifu907010` row although MAST already served the
+  drz file (22:52Z); fetched directly (`direct_drz.py.txt`), same photometry.
+- **Handoff:** WIP cap (#1317, #1319, #751 merge-ready, no merge tool in cloud) kept this on branch
+  `claude/athena-hst18470-v7` with note #1321; open its PR after the cap clears. Next: HST 18470 visit 8, JWST 12781.
+
 ## 2026-11-24: SN Athena not seen in the new HST 18470 visit 6 (D-034 addendum)
 - **Question:** has the next SN Athena image appeared in HST 18470 visit 6 (`ifu906010`, F105W, 2026-11-24, public
   the same day)? Plan committed before measuring (`results/transients/athena_hst18470_v6/PLAN.md`).
