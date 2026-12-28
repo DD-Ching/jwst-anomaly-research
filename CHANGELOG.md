@@ -2,6 +2,17 @@
 
 Newest first. Results, failed approaches and the handoff state; not a diary.
 
+## 2026-12-28: weekly network run 52339535959 diagnosed: all 10 failures upstream (#1318)
+- **Question:** did code or an upstream service break the 2026-12-28 weekly live run (10 failed / 2673 passed)?
+- **Result:** upstream only, no code change. CDS still down (SIMBAD TAP and cdsarc `/ftp/` 404, XMatch connect
+  timeout: 7 tests). New: the SIMBAD CfA mirror (`simbad.harvard.edu`) does not answer (40 s curl timeouts at 17:30Z),
+  so `test_live_simbad_mirror_backend` and `test_live_smacs0723` hit the 300 s pytest timeout. Transient: Zenodo 403 in
+  CI (`test_zenodo_zip_directory_lists_the_alpha_members` passes here) and Gaia TAP 503 (the Gaia events test hit 503
+  here too; capabilities answer 200). NED answers again.
+- **Failed approach:** none.
+- **Handoff:** #1319, #751, then this PR still need merging (no merge route in cloud sessions); close #1318 when CDS
+  and the CfA mirror return.
+
 ## 2026-12-07: NED object-search schema changed; crossmatch NED cone fallback fixed (#1318)
 - **Question:** with Gaia's TAP back, which #1318 live failures remain, and are any ours?
 - **Result:** `test_live_gaia_field_backend` passes again. `test_live_gaia_events_methods_and_one_light_curve` fails
